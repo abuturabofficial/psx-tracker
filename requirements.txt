@@ -1,2 +1,6 @@
 # TODO: Add any libs needed by the project
 pytest
+beautifulsoup4
+requests
+fake-useragent
+rich
