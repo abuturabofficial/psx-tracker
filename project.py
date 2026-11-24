@@ -49,6 +49,11 @@ def show_listings_command():
         sys.exit()
 
 
+def search_tickers_command():
+    # TODO: Search listings from CLI
+    pass
+
+
 def is_symbol_valid(symbol):
     # Exit the program, if symbol is not present in "psx_listings.csv" file
     print("")
@@ -61,7 +66,7 @@ def is_symbol_valid(symbol):
         if symbol not in validation_list:
             print()
             print(
-                f"[red]Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock Ticker.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX stock listings."
+                f"[red]Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock Ticker.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX listed companies."
             )
             sys.exit()
         else:
@@ -72,6 +77,7 @@ def is_symbol_valid(symbol):
 
 
 def show_stock_info():
+    # TODO:
     pass
 
 
@@ -110,7 +116,7 @@ def main():
             print(
                 f"[italic green]Finished writing [bold]{symbol}.html[/bold] to the disk."
             )
-    except KeyboardInterrupt, EOFError:
+    except (KeyboardInterrupt, EOFError):
         print()
         print("[bold italic blue]Closing the program. Goodbye!")
         sys.exit()
