@@ -3,6 +3,8 @@ from fake_useragent import UserAgent
 from rich.console import Console
 from rich.table import Table
 from rich.text import Text
+from rich import print
+from rich.prompt import Prompt
 import argparse
 import csv
 import sys
@@ -49,15 +51,23 @@ def show_listings_command():
 
 def is_symbol_valid(symbol):
     # Exit the program, if symbol is not present in "psx_listings.csv" file
-    print()
-    print(f"Validating input symbol: [{symbol}] against PSX offical listings...")
+    print("")
+    print(
+        f"[dim italic cyan]Validating input symbol [bold underline]{symbol}[/bold underline] against PSX official listings..."
+    )
     with open("psx_listings.csv") as f:
         reader = csv.DictReader(f)
         validation_list = [row["symbol"] for row in reader]
         if symbol not in validation_list:
             print()
-            sys.exit(
-                f"Invalid symbol input [{symbol}] for PSX Stock Ticker.\n\nPlease use `python project.py --show_listings 10` to see first 10 valid PSX stock listings."
+            print(
+                f"[red]Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock Ticker.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX stock listings."
+            )
+            sys.exit()
+        else:
+            print()
+            print(
+                f"[italic green]Validation Successful. The ticker [bold underline]{symbol}[/bold underline] is valid."
             )
 
 
@@ -71,13 +81,17 @@ def main():
     try:
         # Fetch data from PSX website
         symbol = (
-            input("Please Enter the Company Name (SYMBOL: MEBL, HBL etc.): ")
+            Prompt.ask(
+                "[bold cyan]Please Enter the Company Name [dim](SYMBOL: MEBL, HBL etc.)[/dim]"
+            )
             .upper()
             .strip()
         )
         is_symbol_valid(symbol)
         print()
-        print(f"Please hold on, fetching {symbol} stock information from PSX...")
+        print(
+            f"[dim cyan]Please hold on, fetching stock information for [bold]{symbol}[/bold] from PSX..."
+        )
         url = f"https://dps.psx.com.pk/company/{symbol}"
         session = requests.session()
         headers = {
@@ -90,15 +104,19 @@ def main():
         r = session.get(url, headers=headers)
         with open(f"{symbol}.html", "w") as f:
             print()
-            print(f"Wait, writing data to {symbol}.html file...")
+            print(f"[dim cyan]Wait, writing data to [bold]{symbol}.html[/bold] file...")
             f.write(r.text)
             print()
-            print(f"Fnished writing {symbol}.html to the disk.")
+            print(
+                f"[italic green]Finished writing [bold]{symbol}.html[/bold] to the disk."
+            )
     except KeyboardInterrupt, EOFError:
         print()
-        sys.exit("Closing the program. Goodbye!")
+        print("[bold italic blue]Closing the program. Goodbye!")
+        sys.exit()
     except requests.exceptions.RequestException:
-        sys.exit("Couldn't fetch your data!!! Try again later.")
+        print("[bold red]Couldn't fetch your data!!! Try again later.")
+        sys.exit()
 
 
 if __name__ == "__main__":
