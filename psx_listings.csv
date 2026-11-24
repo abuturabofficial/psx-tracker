@@ -1,29 +1,29 @@
 symbol,name,sector
-786,""786 Investments Limited"",""INV. BANKS / INV. COS. / SECURITIES COS.""
-AABS,""Al-Abbas Sugar Mills Limited"",""SUGAR & ALLIED INDUSTRIES""
-AATM,""Ali Asghar Textile Mills Limited"",""TEXTILE SPINNING""
-ABL,""Allied Bank Limited"",""COMMERCIAL BANKS""
-ABOT,""Abbott Laboratories (Pakistan) Limited"",""PHARMACEUTICALS""
-ACIETF,""Alfalah Consumer Index (ETF)"",""EXCHANGE TRADED FUNDS""
-ACPL,""Attock Cement Pakistan Limited"",""CEMENT""
-ADAMS,""Adam Sugar Mills Limited"",""SUGAR & ALLIED INDUSTRIES""
-ADMM,""Artistic Denim Mills Limited"",""TEXTILE COMPOSITE""
-AGHA,""Agha Steel Ind.Ltd"",""ENGINEERING""
-AGIC,""Askari General Insurance Company Limited"",""INSURANCE""
-AGIL,""Agriauto Industries Limited"",""AUTOMOBILE PARTS & ACCESSORIES""
-AGL,""Agritech Limited"",""FERTILIZER""
-AGLNCPS,""Agritech Non-Voting (Pref) Class A"",""FERTILIZER""
-AGP,""AGP Limited"",""PHARMACEUTICALS""
-AGSML,""Abdullah Shah Ghazi Sugar Mills Limited"",""SUGAR & ALLIED INDUSTRIES""
-AGTL,""Al-Ghazi Tractors Limited"",""AUTOMOBILE ASSEMBLER""
-AHCL,""Arif Habib Corporation Limited"",""FERTILIZER""
-AHL,""Arif Habib Limited"",""INV. BANKS / INV. COS. / SECURITIES COS.""
-AHTM,""Ahmad Hassan Textile Mills Limited"",""TEXTILE COMPOSITE""
-AICL,""Adamjee Insurance Company Limited"",""INSURANCE""
-AIRLINK,""Air Link Communication Limited"",""TECHNOLOGY & COMMUNICATION""
-AKBL,""Askari Bank Limited"",""COMMERCIAL BANKS""
-AKDHL,""AKD Hospitality Limited"",""MISCELLANEOUS""
-AKDSL,""AKD Securities Limited"",""INV. BANKS / INV. COS. / SECURITIES COS.""
+786,"786 Investments Limited","INV. BANKS / INV. COS. / SECURITIES COS."
+AABS,"Al-Abbas Sugar Mills Limited","SUGAR & ALLIED INDUSTRIES"
+AATM,"Ali Asghar Textile Mills Limited","TEXTILE SPINNING"
+ABL,"Allied Bank Limited","COMMERCIAL BANKS"
+ABOT,"Abbott Laboratories (Pakistan) Limited","PHARMACEUTICALS"
+ACIETF,"Alfalah Consumer Index (ETF)","EXCHANGE TRADED FUNDS"
+ACPL,"Attock Cement Pakistan Limited","CEMENT"
+ADAMS,"Adam Sugar Mills Limited","SUGAR & ALLIED INDUSTRIES"
+ADMM,"Artistic Denim Mills Limited","TEXTILE COMPOSITE"
+AGHA,"Agha Steel Ind.Ltd","ENGINEERING"
+AGIC,"Askari General Insurance Company Limited","INSURANCE"
+AGIL,"Agriauto Industries Limited","AUTOMOBILE PARTS & ACCESSORIES"
+AGL,"Agritech Limited","FERTILIZER"
+AGLNCPS,"Agritech Non-Voting (Pref) Class A","FERTILIZER"
+AGP,"AGP Limited","PHARMACEUTICALS"
+AGSML,"Abdullah Shah Ghazi Sugar Mills Limited","SUGAR & ALLIED INDUSTRIES"
+AGTL,"Al-Ghazi Tractors Limited","AUTOMOBILE ASSEMBLER"
+AHCL,"Arif Habib Corporation Limited","FERTILIZER"
+AHL,"Arif Habib Limited","INV. BANKS / INV. COS. / SECURITIES COS."
+AHTM,"Ahmad Hassan Textile Mills Limited","TEXTILE COMPOSITE"
+AICL,"Adamjee Insurance Company Limited","INSURANCE"
+AIRLINK,"Air Link Communication Limited","TECHNOLOGY & COMMUNICATION"
+AKBL,"Askari Bank Limited","COMMERCIAL BANKS"
+AKDHL,"AKD Hospitality Limited","MISCELLANEOUS"
+AKDSL,"AKD Securities Limited","INV. BANKS / INV. COS. / SECURITIES COS."
 AKGL,"Al-Khair Gadoon Limited","MISCELLANEOUS"
 ALAC,"Askari Life Assurance Company Limited","INSURANCE"
 ALIFE,"Adamjee Life Assurance Company Limited","INSURANCE"
@@ -99,106 +99,106 @@ CPPL,"Cherat Packaging Limited","PAPER, BOARD & PACKAGING"
 CRTM,"The Crescent Textile Mills Limited","TEXTILE COMPOSITE"
 CSAP,"Crescent Steel & Allied Products Limited","ENGINEERING"
 CSIL,"Crescent Star Insurance Limited","INSURANCE"
-CTM,Colony Textile Mills Limited,TEXTILE SPINNING
-CWHC,Crestwell Healthcare Limited,PHARMACEUTICALS
-DAAG,Data Agro Limited,CHEMICAL
-DADX,Dadex Eternit Limited,ENGINEERING
-DCL,Dewan Cement Limited,CEMENT
-DCR,Dolmen City REIT,REAL ESTATE INVESTMENT TRUST
-DEL,Dawood Equities Limited,INV. BANKS / INV. COS. / SECURITIES COS.
-DGKC,D.G. Khan Cement Company Limited,CEMENT
-DIIL,Diamond Industries Limited,MISCELLANEOUS
-DINT,Din Textile Mills Limited,TEXTILE SPINNING
-DLL,Dawood Lawrencepur Limited,INV. BANKS / INV. COS. / SECURITIES COS.
-DMC,D.M. Corporation Limited.,TEXTILE SPINNING
-DNCC,Dandot Cement Company Limited,CEMENT
-DOL,Descon Oxychem Limited,CHEMICAL
-DSIL,D.S. Industries Limited,TEXTILE SPINNING
-DYNO,Dynea Pakistan Limited,CHEMICAL
-ECOP,Ecopack Limited,MISCELLANEOUS
-EFERT,Engro Fertilizers Limited,FERTILIZER
-EFUG,EFU General Insurance Limited,INSURANCE
-EFUL,EFU Life Assurance Limited,INSURANCE
-ELCM,Elahi Cotton Mills Limited,TEXTILE SPINNING
-ELSM,Ellcot Spinning Mills Limited,TEXTILE SPINNING
-EMCO,Emco Industries Limited,CABLE & ELECTRICAL GOODS
-ENGROH,Engro Holdings Limited,INV. BANKS / INV. COS. / SECURITIES COS.
-EPCL,Engro Polymer & Chemicals Limited,CHEMICAL
-EPCLPS,Engro Poly(Pref),CHEMICAL
-EPQL,Engro Powergen Qadirpur Limited,POWER GENERATION & DISTRIBUTION
-EWIC,East West Insurance Company Limited,INSURANCE
-EXIDE,Exide Pakistan Limited,AUTOMOBILE PARTS & ACCESSORIES
-FABL,Faysal Bank Limited,COMMERCIAL BANKS
-FANM,First Al-Noor Modaraba,MODARABAS
-FASM,Faisal Spinning Mills Limited,TEXTILE COMPOSITE
-FATIMA,Fatima Fertilizer Company Limited,FERTILIZER
-FCCL,Fauji Cement Company Limited,CEMENT
-FCEPL,Frieslandcampina Engro Pakistan Limited,FOOD & PERSONAL CARE PRODUCTS
-FCIBL,First Credit and Investment Bank Limited,INV. BANKS / INV. COS. / SECURITIES COS.
-FCL,Fast Cables Limited,CABLE & ELECTRICAL GOODS
-FCONM,First Constellation Modaraba,MODARABAS
-FCSC,First Capital Securities Corporation,INV. BANKS / INV. COS. / SECURITIES COS.
-FDPL,First Dawood Properties Limited,INV. BANKS / INV. COS. / SECURITIES COS.
-FECM,First Elite Capital Modaraba,MODARABAS
-FECTC,Fecto Cement Limited,CEMENT
-FEM,First Equity Modaraba,MODARABAS
-FEROZ,Ferozsons Laboratories Limited,PHARMACEUTICALS
-FFC,Fauji Fertilizer Company Limited,FERTILIZER
-FFL,Fauji Foods Limited,FOOD & PERSONAL CARE PRODUCTS
-FHAM,First Habib Modaraba,MODARABAS
-FIBLM,First IBL Modaraba,MODARABAS
-FIMM,First Imrooz Modaraba,MODARABAS
-FLYNG,Flying Cement Company Limited,CEMENT
-FML,Feroze1888 Mills Limited,TEXTILE COMPOSITE
-FNEL,First National Equities Limited,INV. BANKS / INV. COS. / SECURITIES COS.
-FPJM,First Punjab Modaraba,MODARABAS
-FPRM,First Paramount Modaraba,MODARABAS
-FRCL,Frontier Ceramics Limited,GLASS & CERAMICS
-FRSM,Faran Sugar Mills Limited,SUGAR & ALLIED INDUSTRIES
-FTMM,First Treet Manufacturing Modaraba,MODARABAS
-FTSM,First Tri-Star Modaraba,MODARABAS
-FZCM,Fazal Cloth Mills Limited,TEXTILE COMPOSITE
-GADT,Gadoon Textile Mills Limited,TEXTILE SPINNING
-GAL,Ghandhara Automobiles Limited,AUTOMOBILE ASSEMBLER
-GATI,Gatron (Industries) Limited,SYNTHETIC & RAYON
-GATM,Gul Ahmed Textile Mills Limited,TEXTILE COMPOSITE
-GCIL,Ghani Chemical Industries Limited,CHEMICAL
-GCWL,Ghani Chemworld Limited,CHEMICAL
-GCWLPRS,Ghani Chemworld Limited(PRS),CHEMICAL
-GDL,Ghani Dairies Limited,FOOD & PERSONAL CARE PRODUCTS
-GFIL,Ghazi Fabrics International Limited,TEXTILE COMPOSITE
-GGGL,Ghani Global Glass Limited,GLASS & CERAMICS
-GGL,Ghani Global Holdings Limited,CHEMICAL
-GHGL,Ghani Glass Limited,GLASS & CERAMICS
-GHNI,Ghandhara Industries Limited,AUTOMOBILE ASSEMBLER
-GIL,Good Luck Industries Ltd.,FOOD & PERSONAL CARE PRODUCTS
-GLAXO,GlaxoSmithKline Pakistan Limited,PHARMACEUTICALS
-GOC,GOC (Pak) Limited.,MISCELLANEOUS
-GRR,Globe Residency REIT,REAL ESTATE INVESTMENT TRUST
-GRYL,Grays Leasing Limited,LEASING COMPANIES
-GTYR,Ghandhara Tyre & Rubber Company Limited,AUTOMOBILE PARTS & ACCESSORIES
-GVGL,Ghani Value Glass Limited,GLASS & CERAMICS
-GWLC,Gharibwal Cement Limited,CEMENT
-HABSM,Habib Sugar Mills Limited,SUGAR & ALLIED INDUSTRIES
-HAEL,Hala Enterprises Limited,TEXTILE COMPOSITE
-HAFL,Hafiz Limited,TEXTILE COMPOSITE
-HALEON,Haleon Pakistan Limited,PHARMACEUTICALS
-HBL,Habib Bank Limited,COMMERCIAL BANKS
-HBLTETF,HBL Total Treasury ETF,EXCHANGE TRADED FUNDS
-HCAR,Honda Atlas Cars (Pakistan) Limited,AUTOMOBILE ASSEMBLER
-HGFA,HBL Growth Fund,CLOSE - END MUTUAL FUND
-HICL,Habib Insurance Company Limited,INSURANCE
-HIFA,HBL Investment Fund,CLOSE - END MUTUAL FUND
-HINO,Hinopak Motors Limited,AUTOMOBILE ASSEMBLER
-HINOON,Highnoon Laboratories Limited,PHARMACEUTICALS
-HIRAT,Hira Textile Mills Limited,TEXTILE SPINNING
-HMB,Habib Metropolitan Bank Limited,COMMERCIAL BANKS
-HPL,Hoechst Pakistan Limited,PHARMACEUTICALS
-HRPL,Habib Rice Product Limited.,SUGAR & ALLIED INDUSTRIES
-HTL,Hi-Tech Lubricants Limited,OIL & GAS MARKETING COMPANIES
-HUBC,The Hub Power Company Limited,POWER GENERATION & DISTRIBUTION
-HUMNL,Hum Network Limited,TECHNOLOGY & COMMUNICATION
-HUSI,Husein Industries Limited,PROPERTY
+CTM,"Colony Textile Mills Limited","TEXTILE SPINNING"
+CWHC,"Crestwell Healthcare Limited","PHARMACEUTICALS"
+DAAG,"Data Agro Limited","CHEMICAL"
+DADX,"Dadex Eternit Limited","ENGINEERING"
+DCL,"Dewan Cement Limited","CEMENT"
+DCR,"Dolmen City REIT","REAL ESTATE INVESTMENT TRUST"
+DEL,"Dawood Equities Limited","INV. BANKS / INV. COS. / SECURITIES COS."
+DGKC,"D.G. Khan Cement Company Limited","CEMENT"
+DIIL,"Diamond Industries Limited","MISCELLANEOUS"
+DINT,"Din Textile Mills Limited","TEXTILE SPINNING"
+DLL,"Dawood Lawrencepur Limited","INV. BANKS / INV. COS. / SECURITIES COS."
+DMC,"D.M. Corporation Limited.","TEXTILE SPINNING"
+DNCC,"Dandot Cement Company Limited","CEMENT"
+DOL,"Descon Oxychem Limited","CHEMICAL"
+DSIL,"D.S. Industries Limited","TEXTILE SPINNING"
+DYNO,"Dynea Pakistan Limited","CHEMICAL"
+ECOP,"Ecopack Limited","MISCELLANEOUS"
+EFERT,"Engro Fertilizers Limited","FERTILIZER"
+EFUG,"EFU General Insurance Limited","INSURANCE"
+EFUL,"EFU Life Assurance Limited","INSURANCE"
+ELCM,"Elahi Cotton Mills Limited","TEXTILE SPINNING"
+ELSM,"Ellcot Spinning Mills Limited","TEXTILE SPINNING"
+EMCO,"Emco Industries Limited","CABLE & ELECTRICAL GOODS"
+ENGROH,"Engro Holdings Limited","INV. BANKS / INV. COS. / SECURITIES COS."
+EPCL,"Engro Polymer & Chemicals Limited","CHEMICAL"
+EPCLPS,"Engro Poly(Pref)","CHEMICAL"
+EPQL,"Engro Powergen Qadirpur Limited","POWER GENERATION & DISTRIBUTION"
+EWIC,"East West Insurance Company Limited","INSURANCE"
+EXIDE,"Exide Pakistan Limited","AUTOMOBILE PARTS & ACCESSORIES"
+FABL,"Faysal Bank Limited","COMMERCIAL BANKS"
+FANM,"First Al-Noor Modaraba","MODARABAS"
+FASM,"Faisal Spinning Mills Limited","TEXTILE COMPOSITE"
+FATIMA,"Fatima Fertilizer Company Limited","FERTILIZER"
+FCCL,"Fauji Cement Company Limited","CEMENT"
+FCEPL,"Frieslandcampina Engro Pakistan Limited","FOOD & PERSONAL CARE PRODUCTS"
+FCIBL,"First Credit and Investment Bank Limited","INV. BANKS / INV. COS. / SECURITIES COS."
+FCL,"Fast Cables Limited","CABLE & ELECTRICAL GOODS"
+FCONM,"First Constellation Modaraba","MODARABAS"
+FCSC,"First Capital Securities Corporation","INV. BANKS / INV. COS. / SECURITIES COS."
+FDPL,"First Dawood Properties Limited","INV. BANKS / INV. COS. / SECURITIES COS."
+FECM,"First Elite Capital Modaraba","MODARABAS"
+FECTC,"Fecto Cement Limited","CEMENT"
+FEM,"First Equity Modaraba","MODARABAS"
+FEROZ,"Ferozsons Laboratories Limited","PHARMACEUTICALS"
+FFC,"Fauji Fertilizer Company Limited","FERTILIZER"
+FFL,"Fauji Foods Limited","FOOD & PERSONAL CARE PRODUCTS"
+FHAM,"First Habib Modaraba","MODARABAS"
+FIBLM,"First IBL Modaraba","MODARABAS"
+FIMM,"First Imrooz Modaraba","MODARABAS"
+FLYNG,"Flying Cement Company Limited","CEMENT"
+FML,"Feroze1888 Mills Limited","TEXTILE COMPOSITE"
+FNEL,"First National Equities Limited","INV. BANKS / INV. COS. / SECURITIES COS."
+FPJM,"First Punjab Modaraba","MODARABAS"
+FPRM,"First Paramount Modaraba","MODARABAS"
+FRCL,"Frontier Ceramics Limited","GLASS & CERAMICS"
+FRSM,"Faran Sugar Mills Limited","SUGAR & ALLIED INDUSTRIES"
+FTMM,"First Treet Manufacturing Modaraba","MODARABAS"
+FTSM,"First Tri-Star Modaraba","MODARABAS"
+FZCM,"Fazal Cloth Mills Limited","TEXTILE COMPOSITE"
+GADT,"Gadoon Textile Mills Limited","TEXTILE SPINNING"
+GAL,"Ghandhara Automobiles Limited","AUTOMOBILE ASSEMBLER"
+GATI,"Gatron (Industries) Limited","SYNTHETIC & RAYON"
+GATM,"Gul Ahmed Textile Mills Limited","TEXTILE COMPOSITE"
+GCIL,"Ghani Chemical Industries Limited","CHEMICAL"
+GCWL,"Ghani Chemworld Limited","CHEMICAL"
+GCWLPRS,"Ghani Chemworld Limited(PRS)","CHEMICAL"
+GDL,"Ghani Dairies Limited","FOOD & PERSONAL CARE PRODUCTS"
+GFIL,"Ghazi Fabrics International Limited","TEXTILE COMPOSITE"
+GGGL,"Ghani Global Glass Limited","GLASS & CERAMICS"
+GGL,"Ghani Global Holdings Limited","CHEMICAL"
+GHGL,"Ghani Glass Limited","GLASS & CERAMICS"
+GHNI,"Ghandhara Industries Limited","AUTOMOBILE ASSEMBLER"
+GIL,"Good Luck Industries Ltd.","FOOD & PERSONAL CARE PRODUCTS"
+GLAXO,"GlaxoSmithKline Pakistan Limited","PHARMACEUTICALS"
+GOC,"GOC (Pak) Limited.","MISCELLANEOUS"
+GRR,"Globe Residency REIT","REAL ESTATE INVESTMENT TRUST"
+GRYL,"Grays Leasing Limited","LEASING COMPANIES"
+GTYR,"Ghandhara Tyre & Rubber Company Limited","AUTOMOBILE PARTS & ACCESSORIES"
+GVGL,"Ghani Value Glass Limited","GLASS & CERAMICS"
+GWLC,"Gharibwal Cement Limited","CEMENT"
+HABSM,"Habib Sugar Mills Limited","SUGAR & ALLIED INDUSTRIES"
+HAEL,"Hala Enterprises Limited","TEXTILE COMPOSITE"
+HAFL,"Hafiz Limited","TEXTILE COMPOSITE"
+HALEON,"Haleon Pakistan Limited","PHARMACEUTICALS"
+HBL,"Habib Bank Limited","COMMERCIAL BANKS"
+HBLTETF,"HBL Total Treasury ETF","EXCHANGE TRADED FUNDS"
+HCAR,"Honda Atlas Cars (Pakistan) Limited","AUTOMOBILE ASSEMBLER"
+HGFA,"HBL Growth Fund","CLOSE - END MUTUAL FUND"
+HICL,"Habib Insurance Company Limited","INSURANCE"
+HIFA,"HBL Investment Fund","CLOSE - END MUTUAL FUND"
+HINO,"Hinopak Motors Limited","AUTOMOBILE ASSEMBLER"
+HINOON,"Highnoon Laboratories Limited","PHARMACEUTICALS"
+HIRAT,"Hira Textile Mills Limited","TEXTILE SPINNING"
+HMB,"Habib Metropolitan Bank Limited","COMMERCIAL BANKS"
+HPL,"Hoechst Pakistan Limited","PHARMACEUTICALS"
+HRPL,"Habib Rice Product Limited.","SUGAR & ALLIED INDUSTRIES"
+HTL,"Hi-Tech Lubricants Limited","OIL & GAS MARKETING COMPANIES"
+HUBC,"The Hub Power Company Limited","POWER GENERATION & DISTRIBUTION"
+HUMNL,"Hum Network Limited","TECHNOLOGY & COMMUNICATION"
+HUSI,"Husein Industries Limited","PROPERTY"
 IBFL,"Ibrahim Fibres Limited","SYNTHETIC & RAYON"
 IBLHL,"IBL HealthCare Limited","PHARMACEUTICALS"
 ICCI,"ICC Industries Limited","TEXTILE WEAVING"
