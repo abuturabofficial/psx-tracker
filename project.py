@@ -8,55 +8,74 @@ import csv
 import sys
 
 
-def show_listings():
-    # FIX: Shouldn't run without flag
+def show_listings_command():
     parser = argparse.ArgumentParser(
         description="PSX Tracker is a CLI program to fetch latest tickers about stock listings of Pakistan Stock Exchange"
     )
     parser.add_argument(
         "-sl",
         "--show-listings",
-        default=2,
+        # default=10,
         metavar="<NUMBER>",
         help="Print N listed companies in the Pakistan Stock Exchange",
     )
     args = parser.parse_args()
 
-    table = Table(title="Pakistan Stock Exchange --- Listings", min_width=70)
-    table.add_column("No.", justify="center", style="grey42")
-    table.add_column("Symbol", justify="center", style="grey11")
-    table.add_column("Name", justify="center", style="grey11")
-    table.add_column("Sector", justify="center", style="grey11")
-    print("Args:", args.show_listings)
+    table = Table(
+        title="Pakistan Stock Exchange --- Listings",
+        expand=True,
+        show_lines=True,
+        header_style="bold #5aba47",
+    )
+    # Only Run the logic if flag is given
+    if args.show_listings is not None:
+        table.add_column("No.", justify="center", style="grey42")
+        table.add_column("Symbol", justify="center", style="bold grey7")
+        table.add_column("Name", justify="center", style="grey11")
+        table.add_column("Sector", justify="center", style="grey30")
+        with open("psx_listings.csv") as f:
+            reader = csv.DictReader(f)
+            i = 0
+            for row in reader:
+                if i == int(args.show_listings):
+                    break
+                else:
+                    table.add_row(str(i + 1), row["symbol"], row["name"], row["sector"])
+                i += 1
+        console = Console()
+        console.print(table)
+        sys.exit()
+
+
+def is_symbol_valid(symbol):
+    # Exit the program, if symbol is not present in "psx_listings.csv" file
+    print()
+    print(f"Validating input symbol: [{symbol}] against PSX offical listings...")
     with open("psx_listings.csv") as f:
         reader = csv.DictReader(f)
-        i = 0
-        for row in reader:
-            if i == int(args.show_listings):
-                break
-            else:
-                table.add_row(str(i + 1), row["symbol"], row["name"], row["sector"])
-            i += 1
-    console = Console()
-    console.print(table)
+        validation_list = [row["symbol"] for row in reader]
+        if symbol not in validation_list:
+            print()
+            sys.exit(
+                f"Invalid symbol input [{symbol}] for PSX Stock Ticker.\n\nPlease use `python project.py --show_listings 10` to see first 10 valid PSX stock listings."
+            )
 
 
 def show_stock_info():
     pass
 
 
-def is_symbol_exist():
-    pass
-
-
 def main():
     # TODO: At least 3 custom functions, not counting classes
-    show_listings()
+    show_listings_command()
     try:
         # Fetch data from PSX website
-        symbol = input(
-            "Please Enter the Company Name (SYMBOL: MEBL, HBL etc.): "
-        ).upper()
+        symbol = (
+            input("Please Enter the Company Name (SYMBOL: MEBL, HBL etc.): ")
+            .upper()
+            .strip()
+        )
+        is_symbol_valid(symbol)
         print()
         print(f"Please hold on, fetching {symbol} stock information from PSX...")
         url = f"https://dps.psx.com.pk/company/{symbol}"
