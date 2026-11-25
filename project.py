@@ -10,6 +10,25 @@ import csv
 import sys
 
 
+def fetch_symbol(symbol):
+    try:
+        url = f"https://dps.psx.com.pk/company/{symbol}"
+        session = requests.session()
+        headers = {
+            "UserAgent": UserAgent().random,
+            "Accept-Languge": "en-US,en;q=0.9",
+            "Accept-Encoding": "gzip, deflate, br, zstd",
+            "Connection": "keep-alive",
+            "Referer": "https://google.com",
+        }
+        r = session.get(url, headers=headers)
+        return r
+    except requests.exceptions.RequestException:
+        print()
+        print("[bold red]:warning: Couldn't fetch your data!!! Try again later.")
+        sys.exit()
+
+
 def show_listings_command():
     parser = argparse.ArgumentParser(
         description="PSX Tracker is a CLI program to fetch latest tickers about stock listings of Pakistan Stock Exchange"
@@ -34,7 +53,7 @@ def is_symbol_valid(symbol):
     # Exit the program, if symbol is not present in "psx_listings.CSV" file
     print()
     print(
-        f"[dim italic cyan]Validating input symbol [bold underline]{symbol}[/bold underline] against PSX official listings..."
+        f"[dim italic cyan]:magnifying_glass_tilted_left: Validating input symbol [bold underline]{symbol}[/bold underline] against PSX official listings..."
     )
     with open("psx_listings.csv") as f:
         reader = csv.DictReader(f)
@@ -48,7 +67,7 @@ def is_symbol_valid(symbol):
         else:
             print()
             print(
-                f"[italic green]Validation Successful. The ticker [bold underline]{symbol}[/bold underline] is valid."
+                f"[italic green]:white_heavy_check_mark: Validation Successful. The ticker [bold underline]{symbol}[/bold underline] is valid."
             )
 
 
@@ -99,8 +118,9 @@ def main():
                 console.print(table)
                 sys.exit()
             else:
+                print()
                 print(
-                    f"[bold red]:warning: FLAG ERROR [bold underline]{show_listings}[/bold underline], Please use [bold underline]python project.py --help[/bold underline] flag for help"
+                    f"[red]:warning: FLAG ERROR [bold underline]{show_listings}[/bold underline][/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for help[/yellow]"
                 )
                 sys.exit()
 
@@ -115,33 +135,24 @@ def main():
         is_symbol_valid(symbol)
         print()
         print(
-            f"[dim cyan]Please hold on, fetching stock information for [bold underline]{symbol}[/bold underline] from PSX..."
+            f"[dim cyan]:hourglass_flowing_sand: Please hold on, fetching stock information for [bold underline]{symbol}[/bold underline] from PSX..."
         )
-        url = f"https://dps.psx.com.pk/company/{symbol}"
-        session = requests.session()
-        headers = {
-            "UserAgent": UserAgent().random,
-            "Accept-Languge": "en-US,en;q=0.9",
-            "Accept-Encoding": "gzip, deflate, br, zstd",
-            "Connection": "keep-alive",
-            "Referer": "https://google.com",
-        }
-        r = session.get(url, headers=headers)
+
+        """Save fetched data in an HTML file"""
+        r = fetch_symbol(symbol)
         with open(f"{symbol}.html", "w") as f:
             print()
-            print(f"[dim cyan]Wait, writing data to [bold]{symbol}.html[/bold] file...")
+            print(
+                f"[dim cyan]:floppy_disk: Wait, writing data to [bold underline]{symbol}.html[/bold underline] file..."
+            )
             f.write(r.text)
             print()
             print(
-                f"[italic green]Finished writing [bold]{symbol}.html[/bold] to the disk."
+                f"[italic green]:white_check_mark: Finished writing [bold underline]{symbol}.html[/bold underline] to the disk."
             )
     except (KeyboardInterrupt, EOFError):
         print()
         print("[bold italic blue]Closing the program. Goodbye!")
-        sys.exit()
-    except requests.exceptions.RequestException:
-        print()
-        print("[bold red]:warning: Couldn't fetch your data!!! Try again later.")
         sys.exit()
 
 
