@@ -11,6 +11,7 @@ import sys
 
 
 def fetch_symbol(symbol):
+    # Fetch given symbol data from PSX website
     try:
         url = f"https://dps.psx.com.pk/company/{symbol}"
         session = requests.session()
@@ -30,6 +31,7 @@ def fetch_symbol(symbol):
 
 
 def show_listings_command():
+    # Flags to print PSX listings from CSV
     parser = argparse.ArgumentParser(
         description="PSX Tracker is a CLI program to fetch latest tickers about stock listings of Pakistan Stock Exchange"
     )
@@ -124,7 +126,7 @@ def main():
                 )
                 sys.exit()
 
-        """Fetch data from PSX website"""
+        """Prompt for symbol, and fetch data from PSX website"""
         symbol = (
             Prompt.ask(
                 "[bold cyan]Please Enter the Company Name [dim](SYMBOL: MEBL, HBL etc.)[/dim]"
