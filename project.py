@@ -18,8 +18,8 @@ def show_listings_command():
         "-sl",
         "--show-listings",
         # default=10,
-        metavar="<NUMBER> | all",
-        help="print number/all of the listed companies in the Pakistan Stock Exchange",
+        metavar="N | all",
+        help="print N number/all of the listed companies in the Pakistan Stock Exchange. N only accepts natural numbers(e.g., 1,2,3...)",
     )
     args = parser.parse_args()
     return args.show_listings
@@ -32,7 +32,7 @@ def search_tickers_command():
 
 def is_symbol_valid(symbol):
     # Exit the program, if symbol is not present in "psx_listings.CSV" file
-    print("")
+    print()
     print(
         f"[dim italic cyan]Validating input symbol [bold underline]{symbol}[/bold underline] against PSX official listings..."
     )
@@ -42,7 +42,7 @@ def is_symbol_valid(symbol):
         if symbol not in validation_list:
             print()
             print(
-                f"[red]Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock Ticker.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX listed companies."
+                f"[red]:warning: Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock Ticker.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX listed companies."
             )
             sys.exit()
         else:
@@ -60,6 +60,7 @@ def show_stock_info():
 def main():
     # TODO: At least 3 custom functions, not counting classes
     try:
+        """Print PSX Listings: Only Run the logic if flag is given"""
         show_listings = show_listings_command()
         table = Table(
             title="Pakistan Stock Exchange --- Listings",
@@ -67,13 +68,11 @@ def main():
             show_lines=True,
             header_style="bold #5aba47",
         )
-
-        # Print PSX Listings: Only Run the logic if flag is given
         table.add_column("No.", justify="center", style="grey42")
         table.add_column("Symbol", justify="center", style="bold grey7")
         table.add_column("Name", justify="center", style="grey11")
         table.add_column("Sector", justify="center", style="grey30")
-        if show_listings == "all":
+        if show_listings in ("all", "ALL", "All"):  # show all listings
             with open("psx_listings.csv") as f:
                 reader = csv.DictReader(f)
                 i = 1
@@ -84,22 +83,28 @@ def main():
             console.print(table)
             sys.exit()
         elif show_listings is not None:
-            with open("psx_listings.csv") as f:
-                reader = csv.DictReader(f)
-                i = 0
-                for row in reader:
-                    if i == int(show_listings):
-                        break
-                    else:
-                        table.add_row(
-                            str(i + 1), row["symbol"], row["name"], row["sector"]
-                        )
-                    i += 1
-            console = Console()
-            console.print(table)
-            sys.exit()
+            if show_listings.isnumeric() and int(show_listings) > 0:  # show N listings
+                with open("psx_listings.csv") as f:
+                    reader = csv.DictReader(f)
+                    i = 0
+                    for row in reader:
+                        if i == int(show_listings):
+                            break
+                        else:
+                            table.add_row(
+                                str(i + 1), row["symbol"], row["name"], row["sector"]
+                            )
+                        i += 1
+                console = Console()
+                console.print(table)
+                sys.exit()
+            else:
+                print(
+                    f"[bold red]:warning: FLAG ERROR [bold underline]{show_listings}[/bold underline], Please use [bold underline]python project.py --help[/bold underline] flag for help"
+                )
+                sys.exit()
 
-        # Fetch data from PSX website
+        """Fetch data from PSX website"""
         symbol = (
             Prompt.ask(
                 "[bold cyan]Please Enter the Company Name [dim](SYMBOL: MEBL, HBL etc.)[/dim]"
@@ -110,7 +115,7 @@ def main():
         is_symbol_valid(symbol)
         print()
         print(
-            f"[dim cyan]Please hold on, fetching stock information for [bold]{symbol}[/bold] from PSX..."
+            f"[dim cyan]Please hold on, fetching stock information for [bold underline]{symbol}[/bold underline] from PSX..."
         )
         url = f"https://dps.psx.com.pk/company/{symbol}"
         session = requests.session()
@@ -135,7 +140,8 @@ def main():
         print("[bold italic blue]Closing the program. Goodbye!")
         sys.exit()
     except requests.exceptions.RequestException:
-        print("[bold red]Couldn't fetch your data!!! Try again later.")
+        print()
+        print("[bold red]:warning: Couldn't fetch your data!!! Try again later.")
         sys.exit()
 
 
