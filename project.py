@@ -18,35 +18,11 @@ def show_listings_command():
         "-sl",
         "--show-listings",
         # default=10,
-        metavar="<NUMBER>",
-        help="Print N listed companies in the Pakistan Stock Exchange",
+        metavar="<NUMBER> | all",
+        help="print number/all of the listed companies in the Pakistan Stock Exchange",
     )
     args = parser.parse_args()
-
-    table = Table(
-        title="Pakistan Stock Exchange --- Listings",
-        expand=True,
-        show_lines=True,
-        header_style="bold #5aba47",
-    )
-    # Only Run the logic if flag is given
-    if args.show_listings is not None:
-        table.add_column("No.", justify="center", style="grey42")
-        table.add_column("Symbol", justify="center", style="bold grey7")
-        table.add_column("Name", justify="center", style="grey11")
-        table.add_column("Sector", justify="center", style="grey30")
-        with open("psx_listings.csv") as f:
-            reader = csv.DictReader(f)
-            i = 0
-            for row in reader:
-                if i == int(args.show_listings):
-                    break
-                else:
-                    table.add_row(str(i + 1), row["symbol"], row["name"], row["sector"])
-                i += 1
-        console = Console()
-        console.print(table)
-        sys.exit()
+    return args.show_listings
 
 
 def search_tickers_command():
@@ -55,7 +31,7 @@ def search_tickers_command():
 
 
 def is_symbol_valid(symbol):
-    # Exit the program, if symbol is not present in "psx_listings.csv" file
+    # Exit the program, if symbol is not present in "psx_listings.CSV" file
     print("")
     print(
         f"[dim italic cyan]Validating input symbol [bold underline]{symbol}[/bold underline] against PSX official listings..."
@@ -83,8 +59,46 @@ def show_stock_info():
 
 def main():
     # TODO: At least 3 custom functions, not counting classes
-    show_listings_command()
     try:
+        show_listings = show_listings_command()
+        table = Table(
+            title="Pakistan Stock Exchange --- Listings",
+            expand=True,
+            show_lines=True,
+            header_style="bold #5aba47",
+        )
+
+        # Print PSX Listings: Only Run the logic if flag is given
+        table.add_column("No.", justify="center", style="grey42")
+        table.add_column("Symbol", justify="center", style="bold grey7")
+        table.add_column("Name", justify="center", style="grey11")
+        table.add_column("Sector", justify="center", style="grey30")
+        if show_listings == "all":
+            with open("psx_listings.csv") as f:
+                reader = csv.DictReader(f)
+                i = 1
+                for row in reader:
+                    i += 1
+                    table.add_row(str(i), row["symbol"], row["name"], row["sector"])
+            console = Console()
+            console.print(table)
+            sys.exit()
+        elif show_listings is not None:
+            with open("psx_listings.csv") as f:
+                reader = csv.DictReader(f)
+                i = 0
+                for row in reader:
+                    if i == int(show_listings):
+                        break
+                    else:
+                        table.add_row(
+                            str(i + 1), row["symbol"], row["name"], row["sector"]
+                        )
+                    i += 1
+            console = Console()
+            console.print(table)
+            sys.exit()
+
         # Fetch data from PSX website
         symbol = (
             Prompt.ask(
