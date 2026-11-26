@@ -69,8 +69,8 @@ def is_symbol_valid(symbol):
             )
 
 
-def search_tickers_command():
-    # TODO: Search listings from CLI
+def search_symbols():
+    # TODO: Search PSX listings from CLI
     pass
 
 
@@ -80,20 +80,26 @@ def command_parser():
         description="PSX Tracker is a CLI program to fetch latest tickers about stock listings of Pakistan Stock Exchange"
     )
     parser.add_argument(
+        "-f",
+        "--force-fetch",
+        metavar="<symbol>",
+        help="force fetch symbol data from PSX website, without performing any validation. Helpful if the program doesn't have the updated PSX listings, and you want to bypass the failing validation checks.",
+    )
+    parser.add_argument(
+        "-s",
+        "--search-symbols",
+        metavar="<search string>",
+        help="search through our psx_listings to know about companies details or using symbol to know which company it belongs",
+    )
+    parser.add_argument(
         "-sl",
         "--show-listings",
         # default=10,
         metavar="N | all",
         help="print N number/all of the listed companies in the Pakistan Stock Exchange. N only accepts natural numbers(e.g., 1,2,3...)",
     )
-    parser.add_argument(
-        "-ff",
-        "--force-fetch",
-        metavar="<SYMBOL>",
-        help="force fetch symbol data from PSX website, without performing any validation. Helpful if the program doesn't have the updated PSX listings, and you want to bypass the failing validation checks.",
-    )
     args = parser.parse_args()
-    return (args.show_listings, args.force_fetch)
+    return (args.show_listings, args.force_fetch, args.search_symbols)
 
 
 def show_stock_info():
@@ -104,7 +110,7 @@ def show_stock_info():
 def main():
     # TODO: At least 3 custom functions, not counting classes
     """Parser CLI flags"""
-    show_listings, force_fetch = command_parser()
+    show_listings, force_fetch, search_symbols = command_parser()
     symbol = force_fetch
 
     try:
