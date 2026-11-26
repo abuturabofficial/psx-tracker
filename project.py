@@ -33,15 +33,17 @@ def fetch_symbol(symbol):
 def force_fetch_symbol(symbol):
     try:
         if len(symbol) > 12:
-            print()
-            print(
-                f"[red]:cross_mark: Invalid ticker [bold underline]{symbol}[/bold underline] name! Checks only for length of the given symbol string, it should not exceed 12 characters!"
-            )
-            sys.exit()
+            raise ValueError()
         return fetch_symbol(symbol)
     except requests.exceptions.RequestException:
         print()
         print("[bold red]:warning: Couldn't fetch your data!!! Try again later.")
+        sys.exit()
+    except ValueError:
+        print()
+        print(
+            f"[red]:warning: Invalid ticker [bold underline]{symbol}[/bold underline] name! The symobl length should not exceed more than 12 characters!\n[dim](Checks only for length of the given symbol string to avoid any long and  useless/malicious inputs)[/dim]",
+        )
         sys.exit()
 
 
