@@ -42,36 +42,9 @@ def force_fetch_symbol(symbol):
     except ValueError:
         print()
         print(
-            f"[red]:warning: Invalid ticker [bold underline]{symbol}[/bold underline] name! The symobl length should not exceed more than 12 characters!\n[dim](Checks only for length of the given symbol string to avoid any long and  useless/malicious inputs)[/dim]",
+            f"[red]:warning: Invalid ticker [bold underline]{symbol}[/bold underline] name! The symobl length should not exceed more than 12 characters!\n[dim](Checks only for length of the given symbol string to avoid any long and useless/malicious inputs)[/dim]",
         )
         sys.exit()
-
-
-def command_parser():
-    # Flags to print PSX listings from CSV
-    parser = argparse.ArgumentParser(
-        description="PSX Tracker is a CLI program to fetch latest tickers about stock listings of Pakistan Stock Exchange"
-    )
-    parser.add_argument(
-        "-sl",
-        "--show-listings",
-        # default=10,
-        metavar="N | all",
-        help="print N number/all of the listed companies in the Pakistan Stock Exchange. N only accepts natural numbers(e.g., 1,2,3...)",
-    )
-    parser.add_argument(
-        "-ff",
-        "--force-fetch",
-        metavar="<SYMBOL>",
-        help="force fetch symbol data from PSX website, without performing any validation. Helpful if the program doesn't have the updated PSX listings, and you want to bypass the failing validation checks.",
-    )
-    args = parser.parse_args()
-    return (args.show_listings, args.force_fetch)
-
-
-def search_tickers_command():
-    # TODO: Search listings from CLI
-    pass
 
 
 def is_symbol_valid(symbol):
@@ -94,6 +67,33 @@ def is_symbol_valid(symbol):
             print(
                 f"[italic green]:white_heavy_check_mark: Validation Successful. The ticker [bold underline]{symbol}[/bold underline] is valid."
             )
+
+
+def search_tickers_command():
+    # TODO: Search listings from CLI
+    pass
+
+
+def command_parser():
+    # Flags to print PSX listings from CSV
+    parser = argparse.ArgumentParser(
+        description="PSX Tracker is a CLI program to fetch latest tickers about stock listings of Pakistan Stock Exchange"
+    )
+    parser.add_argument(
+        "-sl",
+        "--show-listings",
+        # default=10,
+        metavar="N | all",
+        help="print N number/all of the listed companies in the Pakistan Stock Exchange. N only accepts natural numbers(e.g., 1,2,3...)",
+    )
+    parser.add_argument(
+        "-ff",
+        "--force-fetch",
+        metavar="<SYMBOL>",
+        help="force fetch symbol data from PSX website, without performing any validation. Helpful if the program doesn't have the updated PSX listings, and you want to bypass the failing validation checks.",
+    )
+    args = parser.parse_args()
+    return (args.show_listings, args.force_fetch)
 
 
 def show_stock_info():
