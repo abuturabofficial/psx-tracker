@@ -22,8 +22,7 @@ def fetch_symbol(symbol):
             "Connection": "keep-alive",
             "Referer": "https://google.com",
         }
-        r = session.get(url, headers=headers)
-        return r
+        return session.get(url, headers=headers)
     except requests.exceptions.RequestException:
         print()
         print("[bold red]:warning: Couldn't fetch your data!!! Try again later.")
