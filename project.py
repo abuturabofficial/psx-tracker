@@ -10,6 +10,14 @@ import csv
 import sys
 
 
+def csv_loader(file):
+    with open(file) as f:
+        reader = csv.DictReader(f)
+        csv_list = [row for row in reader]
+        total_lines = len(csv_list)
+        return csv_list, total_lines
+
+
 def fetch_symbol(symbol):
     # Fetch given symbol data from PSX website
     try:
@@ -31,6 +39,10 @@ def fetch_symbol(symbol):
 
 def force_fetch_symbol(symbol):
     try:
+        if not symbol:
+            print()
+            print(f"[red]:cross_mark: Empty --force-fetch string not allowed![/red]")
+            sys.exit()
         if len(symbol) > 12:
             raise ValueError()
         return fetch_symbol(symbol)
@@ -68,9 +80,39 @@ def is_symbol_valid(symbol):
             )
 
 
-def search_symbols():
-    # TODO: Search PSX listings from CLI
-    pass
+def find_symbols(s):
+    # Search PSX listings from CLI
+    query = s.split()
+    if not query:
+        print()
+        print("[red]:warning: FLAGE EEROR: Search string is empty![/red]")
+        sys.exit()
+    matched = []
+    count = 0
+    # print("query:", query)
+    with open("psx_listings.csv") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            database = (
+                row["name"].lower()
+                + " "
+                + row["symbol"].lower()
+                + " "
+                + row["sector"].lower()
+            )
+            # for q in query: # Partial word match
+            #     if q not in database:
+            #         break
+            #     if q in database:
+            #         print("matched row:", row)
+            #         break
+            if all(
+                q in database for q in query
+            ):  # Only returns true if all items in an iterable are true
+                matched.append(row)
+                count += 1
+        return matched, count
+    sys.exit()
 
 
 def command_parser():
@@ -87,8 +129,8 @@ def command_parser():
     parser.add_argument(
         "-s",
         "--search-symbols",
-        metavar="<search string>",
-        help="search through our psx_listings to know about companies details or using symbol to know which company it belongs",
+        metavar='<keyword> | <"search string">',
+        help="search through our psx_listings to know about a company details or using a symbol to know which company it belongs to. Search term could be a single keyword or bunch of words inside single or double quotes",
     )
     parser.add_argument(
         "-sl",
@@ -111,31 +153,59 @@ def main():
     """Parser CLI flags"""
     show_listings, force_fetch, search_symbols = command_parser()
     symbol = force_fetch
+    csv_list, total_lines = csv_loader("psx_listings.csv")
 
     try:
         """Print PSX Listings: Only Run the logic if flag is given"""
-        table = Table(
-            title="Pakistan Stock Exchange --- Listings",
-            expand=True,
-            show_lines=True,
-            header_style="bold #5aba47",
-        )
+        if search_symbols is not None:  # Custom title for –-search-symbols flag
+            normalized = search_symbols.lower()
+            matched, match_count = find_symbols(normalized)
+            table = Table(
+                title=f'Pakistan Stock Exchange --- Search results for "{search_symbols}"',
+                caption=f' Showing "{match_count} of {total_lines}" matching entries',
+                expand=True,
+                show_lines=True,
+                header_style="bold #5aba47",
+            )
+        else:
+            table = Table(
+                title="Pakistan Stock Exchange --- Listings",
+                caption=f' Showing "{show_listings} of {total_lines}" entries',
+                expand=True,
+                show_lines=True,
+                header_style="bold #5aba47",
+            )
         table.add_column("No.", justify="center", style="grey42")
         table.add_column("Symbol", justify="center", style="bold grey7")
         table.add_column("Name", justify="center", style="grey11")
         table.add_column("Sector", justify="center", style="grey30")
+        if search_symbols is not None:  # Print all matched searched terms
+            normalized = search_symbols.lower()
+            matched, match_count = find_symbols(normalized)
+            i = 1
+            for m in matched:
+                table.add_row(str(i), m["symbol"], m["name"], m["sector"])
+                i += 1
+            console = Console()
+            console.print(table)
+            sys.exit()
         if show_listings in ("all", "ALL", "All"):  # show all listings
             with open("psx_listings.csv") as f:
                 reader = csv.DictReader(f)
                 i = 1
                 for row in reader:
-                    i += 1
                     table.add_row(str(i), row["symbol"], row["name"], row["sector"])
+                    i += 1
             console = Console()
             console.print(table)
             sys.exit()
         elif show_listings is not None:
             if show_listings.isnumeric() and int(show_listings) > 0:  # show N listings
+                if int(show_listings) > total_lines:
+                    print(
+                        f"[yellow]:warning: You asked for {show_listings} listings, but only {total_lines} are available.[/yellow]\n\n[cyan]Use a number between 1 and {total_lines}.[/cyan]"
+                    )
+                    sys.exit()
                 with open("psx_listings.csv") as f:
                     reader = csv.DictReader(f)
                     i = 0
@@ -153,7 +223,7 @@ def main():
             else:
                 print()
                 print(
-                    f"[red]:warning: FLAG ERROR [bold underline]{show_listings}[/bold underline][/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for program usage help[/yellow]"
+                    f"[red]:warning: FLAG ERROR [bold underline]{show_listings}[/bold underline], only positive integers are allowed![/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/yellow]"
                 )
                 sys.exit()
 
