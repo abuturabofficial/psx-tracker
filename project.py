@@ -202,6 +202,7 @@ def main():
         elif show_listings is not None:
             if show_listings.isnumeric() and int(show_listings) > 0:  # show N listings
                 if int(show_listings) > total_lines:
+                    print()
                     print(
                         f"[yellow]:warning: You asked for {show_listings} listings, but only {total_lines} are available.[/yellow]\n\n[cyan]Use a number between 1 and {total_lines}.[/cyan]"
                     )
