@@ -39,7 +39,7 @@ def fetch_symbol(symbol):
 
 def force_fetch_symbol(symbol):
     try:
-        if not symbol:
+        if not symbol.strip():
             print()
             print(f"[red]:cross_mark: Empty --force-fetch string not allowed![/red]")
             sys.exit()
@@ -53,7 +53,7 @@ def force_fetch_symbol(symbol):
     except ValueError:
         print()
         print(
-            f"[red]:warning: Invalid ticker [bold underline]{symbol}[/bold underline] name! The symobl length should not exceed more than 12 characters!\n[dim](Checks only for length of the given symbol string to avoid any long and useless/malicious inputs)[/dim]",
+            f"[red]:warning: Invalid symbol [bold underline]{symbol}[/bold underline] name! The symbol length should not exceed more than 12 characters!\n[dim](Checks only for length of the given symbol string to avoid any long and useless/malicious inputs)[/dim]",
         )
         sys.exit()
 
