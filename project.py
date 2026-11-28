@@ -90,7 +90,6 @@ def find_symbols(s):
         print("[red]:warning: FLAGE EEROR: Search string is empty![/red]")
         sys.exit()
     matched = []
-    # print("query:", query)
     with open("psx_listings.csv") as f:
         reader = csv.DictReader(f)
         for row in reader:
@@ -149,7 +148,6 @@ def main():
     # TODO: At least 3 custom functions, not counting classes
     """Parser CLI flags"""
     show_listings, force_fetch, search_symbols = command_parser()
-    symbol = force_fetch
     csv_list, total_lines = csv_loader("psx_listings.csv")
 
     try:
@@ -197,7 +195,9 @@ def main():
             console.print(table)
             sys.exit()
         elif show_listings is not None:
-            if show_listings.isnumeric() and int(show_listings) > 0:  # show N listings
+            if (
+                show_listings.strip().isnumeric() and int(show_listings.strip()) > 0
+            ):  # show N listings
                 if int(show_listings) > total_lines:
                     print()
                     print(
@@ -241,6 +241,7 @@ def main():
             )
             r = fetch_symbol(symbol)
         else:  # When the program runs with the `––force-fetch` flag
+            symbol = force_fetch.strip()
             print()
             print(
                 f"[dim orange_red1]:warning: Bypassing symbol [bold underline]{symbol}[/bold underline] validation and error checkings!!!\n\n[bold dark_red]:cross_mark: Not recommended for general use, as it might corrupt extracted data. The program might not behave as intended![/bold dark_red]"
