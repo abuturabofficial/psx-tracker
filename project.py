@@ -6,6 +6,7 @@ from rich.text import Text
 from rich import print
 from rich.prompt import Prompt
 import argparse
+import difflib
 import csv
 import sys
 
@@ -82,36 +83,32 @@ def is_symbol_valid(symbol):
 
 def find_symbols(s):
     # Search PSX listings from CLI
-    query = s.split()
+    normalize = s.strip()
+    query = normalize.split()
     if not query:
         print()
         print("[red]:warning: FLAGE EEROR: Search string is empty![/red]")
         sys.exit()
     matched = []
-    count = 0
     # print("query:", query)
     with open("psx_listings.csv") as f:
         reader = csv.DictReader(f)
         for row in reader:
-            database = (
-                row["name"].lower()
-                + " "
-                + row["symbol"].lower()
-                + " "
-                + row["sector"].lower()
-            )
-            # for q in query: # Partial word match
-            #     if q not in database:
-            #         break
-            #     if q in database:
-            #         print("matched row:", row)
-            #         break
+            name_list = row["name"].lower().split()
+            sector_list = row["sector"].lower().split()
+            symbols = row["symbol"].lower()
+            database = [symbols] + name_list + sector_list
             if all(
-                q in database for q in query
-            ):  # Only returns true if all items in an iterable are true
+                difflib.get_close_matches(q, database, n=1, cutoff=0.8) for q in query
+            ):
                 matched.append(row)
-                count += 1
-        return matched, count
+        if not matched:
+            print()
+            print(
+                f"[yellow]No listing match for query [bold underline]{normalize}[/bold underline][/yellow]"
+            )
+            sys.exit()
+        return matched
     sys.exit()
 
 
@@ -159,10 +156,10 @@ def main():
         """Print PSX Listings: Only Run the logic if flag is given"""
         if search_symbols is not None:  # Custom title for –-search-symbols flag
             normalized = search_symbols.lower()
-            matched, match_count = find_symbols(normalized)
+            matched = find_symbols(normalized)
             table = Table(
                 title=f'Pakistan Stock Exchange --- Search results for "{search_symbols}"',
-                caption=f' Showing "{match_count} of {total_lines}" matching entries',
+                caption=f' Showing "{len(matched)} of {total_lines}" matching entries',
                 expand=True,
                 show_lines=True,
                 header_style="bold #5aba47",
@@ -181,7 +178,7 @@ def main():
         table.add_column("Sector", justify="center", style="grey30")
         if search_symbols is not None:  # Print all matched searched terms
             normalized = search_symbols.lower()
-            matched, match_count = find_symbols(normalized)
+            matched = find_symbols(normalized)
             i = 1
             for m in matched:
                 table.add_row(str(i), m["symbol"], m["name"], m["sector"])
