@@ -69,7 +69,7 @@ def is_symbol_valid(symbol):
     if symbol not in validation_list:
         print()
         print(
-            f"[red]:warning: Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock Ticker.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX listed companies."
+            f"[red]:cross_mark: Validation failed! Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock Ticker.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX listed companies."
         )
         sys.exit()
     else:
@@ -218,7 +218,7 @@ def main():
             else:
                 print()
                 print(
-                    f"[red]:warning: FLAG ERROR [bold underline]{show_listings}[/bold underline], only positive integers are allowed![/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/yellow]"
+                    f"[red]:warning: FLAG ERROR [bold underline]{show_listings}[/bold underline], only [bold]non-zero positive integers[/bold] are allowed![/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/yellow]"
                 )
                 sys.exit()
 
