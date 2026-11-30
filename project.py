@@ -11,12 +11,11 @@ import csv
 import sys
 
 
-def csv_loader(file):
-    with open(file) as f:
+def csv_load_rows(filepath):
+    with open(filepath) as f:
         reader = csv.DictReader(f)
-        csv_list = [row for row in reader]
-        total_lines = len(csv_list)
-        return csv_list, total_lines
+        for row in reader:
+            yield row
 
 
 def fetch_symbol(symbol):
@@ -65,20 +64,19 @@ def is_symbol_valid(symbol):
     print(
         f"[dim italic cyan]:magnifying_glass_tilted_left: Validating input symbol [bold underline]{symbol}[/bold underline] against PSX official listings..."
     )
-    with open("psx_listings.csv") as f:
-        reader = csv.DictReader(f)
-        validation_list = [row["symbol"] for row in reader]
-        if symbol not in validation_list:
-            print()
-            print(
-                f"[red]:warning: Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock Ticker.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX listed companies."
-            )
-            sys.exit()
-        else:
-            print()
-            print(
-                f"[italic green]:white_heavy_check_mark: Validation Successful. The ticker [bold underline]{symbol}[/bold underline] is valid."
-            )
+    rows = csv_load_rows("psx_listings.csv")
+    validation_list = [row["symbol"] for row in rows]
+    if symbol not in validation_list:
+        print()
+        print(
+            f"[red]:warning: Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock Ticker.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX listed companies."
+        )
+        sys.exit()
+    else:
+        print()
+        print(
+            f"[italic green]:white_heavy_check_mark: Validation Successful. The ticker [bold underline]{symbol}[/bold underline] is valid."
+        )
 
 
 def find_symbols(s):
@@ -90,24 +88,23 @@ def find_symbols(s):
         print("[red]:warning: FLAGE EEROR: Search string is empty![/red]")
         sys.exit()
     matched = []
-    with open("psx_listings.csv") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            name_list = row["name"].lower().split()
-            sector_list = row["sector"].lower().split()
-            symbols = row["symbol"].lower()
-            database = [symbols] + name_list + sector_list
-            if all(
-                difflib.get_close_matches(q, database, n=1, cutoff=0.8) for q in query
-            ):
-                matched.append(row)
-        if not matched:
-            print()
-            print(
-                f"[yellow]No listing match for query [bold underline]{normalize}[/bold underline][/yellow]"
-            )
-            sys.exit()
-        return matched
+    rows = csv_load_rows("psx_listings.csv")
+    for row in rows:
+        name_list = row["name"].lower().split()
+        sector_list = row["sector"].lower().split()
+        symbols = row["symbol"].lower()
+        match_database = [symbols] + name_list + sector_list
+        if all(
+            difflib.get_close_matches(q, match_database, n=1, cutoff=0.8) for q in query
+        ):
+            matched.append(row)
+    if not matched:
+        print()
+        print(
+            f"[yellow]No listing match for query [bold underline]{normalize}[/bold underline][/yellow]"
+        )
+        sys.exit()
+    return matched
     sys.exit()
 
 
@@ -148,16 +145,18 @@ def main():
     # TODO: At least 3 custom functions, not counting classes
     """Parser CLI flags"""
     show_listings, force_fetch, search_symbols = command_parser()
-    csv_list, total_lines = csv_loader("psx_listings.csv")
+    csv_list = [row for row in csv_load_rows("psx_listings.csv")]
 
     try:
+        """Count total number of lines in a psx_listings.csv file"""
+        # print(sum(csv_load_rows("psx_listings.csv")))
         """Print PSX Listings: Only Run the logic if flag is given"""
         if search_symbols is not None:  # Custom title for –-search-symbols flag
             normalized = search_symbols.lower()
             matched = find_symbols(normalized)
             table = Table(
                 title=f'Pakistan Stock Exchange --- Search results for "{search_symbols}"',
-                caption=f' Showing "{len(matched)} of {total_lines}" matching entries',
+                caption=f' Showing "{len(matched)} of {len(csv_list)}" matching entries',
                 expand=True,
                 show_lines=True,
                 header_style="bold #5aba47",
@@ -165,7 +164,7 @@ def main():
         else:
             table = Table(
                 title="Pakistan Stock Exchange --- Listings",
-                caption=f' Showing "{show_listings} of {total_lines}" entries',
+                caption=f' Showing "{show_listings} of {len(csv_list)}" entries',
                 expand=True,
                 show_lines=True,
                 header_style="bold #5aba47",
@@ -185,12 +184,11 @@ def main():
             console.print(table)
             sys.exit()
         if show_listings in ("all", "ALL", "All"):  # show all listings
-            with open("psx_listings.csv") as f:
-                reader = csv.DictReader(f)
-                i = 1
-                for row in reader:
-                    table.add_row(str(i), row["symbol"], row["name"], row["sector"])
-                    i += 1
+            rows = csv_load_rows("psx_listings.csv")
+            i = 1
+            for row in rows:
+                table.add_row(str(i), row["symbol"], row["name"], row["sector"])
+                i += 1
             console = Console()
             console.print(table)
             sys.exit()
@@ -198,23 +196,22 @@ def main():
             if (
                 show_listings.strip().isnumeric() and int(show_listings.strip()) > 0
             ):  # show N listings
-                if int(show_listings) > total_lines:
+                if int(show_listings) > len(csv_list):
                     print()
                     print(
-                        f"[yellow]:warning: You asked for {show_listings} listings, but only {total_lines} are available.[/yellow]\n\n[cyan]Use a number between 1 and {total_lines}.[/cyan]"
+                        f"[yellow]:warning: You asked for {show_listings} listings, but only {len(csv_list)} are available.[/yellow]\n\n[cyan]Use a number between 1 and {len(csv_list)}.[/cyan]"
                     )
                     sys.exit()
-                with open("psx_listings.csv") as f:
-                    reader = csv.DictReader(f)
-                    i = 0
-                    for row in reader:
-                        if i == int(show_listings):
-                            break
-                        else:
-                            table.add_row(
-                                str(i + 1), row["symbol"], row["name"], row["sector"]
-                            )
-                        i += 1
+                rows = csv_load_rows("psx_listings.csv")
+                i = 0
+                for row in rows:
+                    if i == int(show_listings):
+                        break
+                    else:
+                        table.add_row(
+                            str(i + 1), row["symbol"], row["name"], row["sector"]
+                        )
+                    i += 1
                 console = Console()
                 console.print(table)
                 sys.exit()
