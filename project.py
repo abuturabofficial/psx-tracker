@@ -111,7 +111,8 @@ def find_symbols(s):
 def command_parser():
     # Flags to print PSX listings from CSV
     parser = argparse.ArgumentParser(
-        description="PSX Tracker is a CLI program to fetch latest tickers about stock listings of Pakistan Stock Exchange"
+        prog="PSX Tracker",
+        description="PSX Tracker is a CLI program to fetch latest tickers about stock listings of Pakistan Stock Exchange",
     )
     parser.add_argument(
         "-f",
