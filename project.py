@@ -146,7 +146,12 @@ def main():
     # TODO: At least 3 custom functions, not counting classes
     """Parser CLI flags"""
     show_listings, force_fetch, search_symbols = command_parser()
-    csv_list = [row for row in csv_load_rows("psx_listings.csv")]
+
+    """Count psx_listings.csv number of rows"""
+    rows = csv_load_rows("psx_listings.csv")
+    count_rows = 0
+    for row in rows:
+        count_rows += 1
 
     try:
         """Count total number of lines in a psx_listings.csv file"""
@@ -157,7 +162,7 @@ def main():
             matched = find_symbols(normalized)
             table = Table(
                 title=f'Pakistan Stock Exchange --- Search results for "{search_symbols}"',
-                caption=f' Showing "{len(matched)} of {len(csv_list)}" matching entries',
+                caption=f' Showing "{len(matched)} of {count_rows}" matching entries',
                 expand=True,
                 show_lines=True,
                 header_style="bold #5aba47",
@@ -165,7 +170,7 @@ def main():
         else:
             table = Table(
                 title="Pakistan Stock Exchange --- Listings",
-                caption=f' Showing "{show_listings} of {len(csv_list)}" entries',
+                caption=f' Showing "{show_listings} of {count_rows}" entries',
                 expand=True,
                 show_lines=True,
                 header_style="bold #5aba47",
@@ -197,10 +202,10 @@ def main():
             if (
                 show_listings.strip().isnumeric() and int(show_listings.strip()) > 0
             ):  # show N listings
-                if int(show_listings) > len(csv_list):
+                if int(show_listings) > count_rows:
                     print()
                     print(
-                        f"[yellow]:warning: You asked for {show_listings} listings, but only {len(csv_list)} are available.[/yellow]\n\n[cyan]Use a number between 1 and {len(csv_list)}.[/cyan]"
+                        f"[yellow]:warning: You asked for {show_listings} listings, but only {count_rows} are available.[/yellow]\n\n[cyan]Use a number between 1 and {count_rows}.[/cyan]"
                     )
                     sys.exit()
                 rows = csv_load_rows("psx_listings.csv")
