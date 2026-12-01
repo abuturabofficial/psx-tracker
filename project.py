@@ -197,7 +197,7 @@ def main():
     else:
         table = Table(
             title="Pakistan Stock Exchange --- Listings",
-            caption=f' Showing "{args.show_listings} of {count_rows}" entries',
+            caption=f' Showing "{args.show_listings.upper()} of {count_rows}" entries',
             expand=True,
             show_lines=True,
             header_style="bold #5aba47",
@@ -216,7 +216,7 @@ def main():
         console = Console()
         console.print(table)
         sys.exit()
-    if args.show_listings in ("all", "ALL", "All"):  # show all listings
+    if args.show_listings.lower() == "all":  # show all listings
         rows = csv_load_rows("psx_listings.csv")
         i = 1
         for row in rows:
