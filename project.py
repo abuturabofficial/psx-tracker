@@ -11,8 +11,9 @@ import csv
 import sys
 
 
-def csv_load_rows(filepath):
-    with open(filepath) as f:
+def csv_load_rows(filename):
+    csv_path = f"data/{filename}"
+    with open(csv_path) as f:
         reader = csv.DictReader(f)
         for row in reader:
             yield row
@@ -64,10 +65,11 @@ def force_fetch_symbol(symbol):
 
 def save_html_file(symbol, response):
     """Save fetched data in an HTML file"""
-    with open(f"{symbol}.html", "w") as f:
+    html_file_path = f"data/{symbol}.html"
+    with open(html_file_path, "w") as f:
         print()
         print(
-            f"[dim cyan]:floppy_disk: Wait, writing data to [bold underline]{symbol}.html[/bold underline] file..."
+            f"[dim cyan]:floppy_disk: Wait, writing data to [bold underline]{symbol}.html[/bold underline] file in the [bold]/data[/bold] folder..."
         )
         f.write(response.text)
         print()
