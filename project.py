@@ -183,99 +183,91 @@ def main():
     for row in rows:
         count_rows += 1
 
-    try:
-        """Print PSX Listings: Only Run the logic if flag is given"""
-        if args.search_symbols is not None:  # Custom title for –-search-symbols flag
-            normalized = args.search_symbols.lower()
-            matched = find_symbols(normalized)
-            table = Table(
-                title=f'Pakistan Stock Exchange --- Search results for "{args.search_symbols}"',
-                caption=f' Showing "{len(matched)} of {count_rows}" matching entries',
-                expand=True,
-                show_lines=True,
-                header_style="bold #5aba47",
-            )
-        else:
-            table = Table(
-                title="Pakistan Stock Exchange --- Listings",
-                caption=f' Showing "{args.show_listings} of {count_rows}" entries',
-                expand=True,
-                show_lines=True,
-                header_style="bold #5aba47",
-            )
-        table.add_column("No.", justify="center", style="grey42")
-        table.add_column("Symbol", justify="center", style="bold grey7")
-        table.add_column("Name", justify="center", style="grey11")
-        table.add_column("Sector", justify="center", style="grey30")
-        if args.search_symbols is not None:  # Print all matched searched terms
-            normalized = args.search_symbols.lower()
-            matched = find_symbols(normalized)
-            i = 1
-            for m in matched:
-                table.add_row(str(i), m["symbol"], m["name"], m["sector"])
-                i += 1
-            console = Console()
-            console.print(table)
-            sys.exit()
-        if args.show_listings in ("all", "ALL", "All"):  # show all listings
-            rows = csv_load_rows("psx_listings.csv")
-            i = 1
-            for row in rows:
-                table.add_row(str(i), row["symbol"], row["name"], row["sector"])
-                i += 1
-            console = Console()
-            console.print(table)
-            sys.exit()
-        elif args.show_listings is not None:
-            if (
-                args.show_listings.strip().isnumeric()
-                and int(args.show_listings.strip()) > 0
-            ):  # show N listings
-                if int(args.show_listings) > count_rows:
-                    print()
-                    print(
-                        f"[yellow]:warning: You asked for {args.show_listings} listings, but only {count_rows} are available.[/yellow]\n\n[cyan]Use a number between 1 and {count_rows}.[/cyan]"
-                    )
-                    sys.exit()
-                rows = csv_load_rows("psx_listings.csv")
-                i = 0
-                for row in rows:
-                    if i == int(args.show_listings):
-                        break
-                    else:
-                        table.add_row(
-                            str(i + 1), row["symbol"], row["name"], row["sector"]
-                        )
-                    i += 1
-                console = Console()
-                console.print(table)
-                sys.exit()
-            else:
+    """Print PSX Listings: Only Run the logic if flag is given"""
+    if args.search_symbols is not None:  # Custom title for –-search-symbols flag
+        normalized = args.search_symbols.lower()
+        matched = find_symbols(normalized)
+        table = Table(
+            title=f'Pakistan Stock Exchange --- Search results for "{args.search_symbols}"',
+            caption=f' Showing "{len(matched)} of {count_rows}" matching entries',
+            expand=True,
+            show_lines=True,
+            header_style="bold #5aba47",
+        )
+    else:
+        table = Table(
+            title="Pakistan Stock Exchange --- Listings",
+            caption=f' Showing "{args.show_listings} of {count_rows}" entries',
+            expand=True,
+            show_lines=True,
+            header_style="bold #5aba47",
+        )
+    table.add_column("No.", justify="center", style="grey42")
+    table.add_column("Symbol", justify="center", style="bold grey7")
+    table.add_column("Name", justify="center", style="grey11")
+    table.add_column("Sector", justify="center", style="grey30")
+    if args.search_symbols is not None:  # Print all matched searched terms
+        normalized = args.search_symbols.lower()
+        matched = find_symbols(normalized)
+        i = 1
+        for m in matched:
+            table.add_row(str(i), m["symbol"], m["name"], m["sector"])
+            i += 1
+        console = Console()
+        console.print(table)
+        sys.exit()
+    if args.show_listings in ("all", "ALL", "All"):  # show all listings
+        rows = csv_load_rows("psx_listings.csv")
+        i = 1
+        for row in rows:
+            table.add_row(str(i), row["symbol"], row["name"], row["sector"])
+            i += 1
+        console = Console()
+        console.print(table)
+        sys.exit()
+    elif args.show_listings is not None:
+        if (
+            args.show_listings.strip().isnumeric()
+            and int(args.show_listings.strip()) > 0
+        ):  # show N listings
+            if int(args.show_listings) > count_rows:
                 print()
                 print(
-                    f"[red]:warning: FLAG ERROR [bold underline]{args.show_listings}[/bold underline], only [bold]non-zero positive integers[/bold] are allowed![/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/yellow]"
+                    f"[yellow]:warning: You asked for {args.show_listings} listings, but only {count_rows} are available.[/yellow]\n\n[cyan]Use a number between 1 and {count_rows}.[/cyan]"
                 )
                 sys.exit()
-
-        """Fetch and Save SYMBOL data from PSX website"""
-        if args.fetch is not None:  # When ––fetch flag is given
-            symbol = args.fetch.strip().upper()
-            is_symbol_valid(symbol)
-            r = fetch_symbol(symbol)
-            save_html_file(symbol=symbol, response=r)
-        elif args.force_fetch is not None:  # When ––force-fetch flag is given
-            symbol = args.force_fetch.strip().upper()
+            rows = csv_load_rows("psx_listings.csv")
+            i = 0
+            for row in rows:
+                if i == int(args.show_listings):
+                    break
+                else:
+                    table.add_row(str(i + 1), row["symbol"], row["name"], row["sector"])
+                i += 1
+            console = Console()
+            console.print(table)
+            sys.exit()
+        else:
             print()
             print(
-                f"[dim orange_red1]:warning: Bypassing symbol [bold underline]{symbol}[/bold underline] validation and error checkings!!!\n\n[bold dark_red]:cross_mark: Not recommended for general use, as it might corrupt extracted data. The program might not behave as intended![/bold dark_red]"
+                f"[red]:warning: FLAG ERROR [bold underline]{args.show_listings}[/bold underline], only [bold]non-zero positive integers[/bold] are allowed![/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/yellow]"
             )
-            r = force_fetch_symbol(symbol)
-            save_html_file(symbol=symbol, response=r)
             sys.exit()
 
-    except (KeyboardInterrupt, EOFError):
+    """Fetch and Save SYMBOL data from PSX website"""
+    if args.fetch is not None:  # When ––fetch flag is given
+        symbol = args.fetch.strip().upper()
+        is_symbol_valid(symbol)
+        r = fetch_symbol(symbol)
+        save_html_file(symbol=symbol, response=r)
+    elif args.force_fetch is not None:  # When ––force-fetch flag is given
+        symbol = args.force_fetch.strip().upper()
         print()
-        print("[bold italic blue]Closing the program. Goodbye!")
+        print(
+            f"[dim orange_red1]:warning: Bypassing symbol [bold underline]{symbol}[/bold underline] validation and error checkings!!!\n\n[bold dark_red]:cross_mark: Not recommended for general use, as it might corrupt extracted data. The program might not behave as intended![/bold dark_red]"
+        )
+        r = force_fetch_symbol(symbol)
+        save_html_file(symbol=symbol, response=r)
         sys.exit()
 
 
