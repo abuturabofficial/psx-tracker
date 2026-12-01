@@ -177,15 +177,13 @@ def main():
         parser.print_help()
         sys.exit()
 
-    """Count psx_listings.csv number of rows"""
+    """Count the psx_listings.csv, number of rows"""
     rows = csv_load_rows("psx_listings.csv")
     count_rows = 0
     for row in rows:
         count_rows += 1
 
     try:
-        """Count total number of lines in a psx_listings.csv file"""
-        # print(sum(csv_load_rows("psx_listings.csv")))
         """Print PSX Listings: Only Run the logic if flag is given"""
         if args.search_symbols is not None:  # Custom title for –-search-symbols flag
             normalized = args.search_symbols.lower()
