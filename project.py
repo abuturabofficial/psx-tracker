@@ -89,7 +89,7 @@ def is_symbol_valid(symbol):
     if symbol not in validation_list:
         print()
         print(
-            f"[red]:cross_mark: Validation failed! Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock listings.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX listed companies."
+            f"[red]:cross_mark: Validation failed! Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock listings.[/red][yellow]\n\nPlease use [bold underline]python project.py --show-listings 10[/bold underline] to list down first 10 valid PSX listed companies."
         )
         sys.exit()
     else:
@@ -132,7 +132,7 @@ def command_parser():
     # Flags to print PSX listings from CSV
     parser = argparse.ArgumentParser(
         prog="PSX Tracker",
-        description="PSX Tracker is a CLI program to fetch latest tickers about stock listings of Pakistan Stock Exchange",
+        description="PSX Tracker is a CLI program to fetch latest ticker information about stock listings of Pakistan Stock Exchange",
     )
     parser.add_argument(
         "-f",
@@ -155,12 +155,10 @@ def command_parser():
     parser.add_argument(
         "-sl",
         "--show-listings",
-        # default=10,
         metavar="N | all",
         help="print N number/all of the listed companies in the Pakistan Stock Exchange. N only accepts natural numbers(e.g., 1,2,3...)",
     )
-    args = parser.parse_args()
-    return (args.show_listings, args.fetch, args.force_fetch, args.search_symbols)
+    return parser
 
 
 def show_stock_info():
@@ -171,7 +169,13 @@ def show_stock_info():
 def main():
     # TODO: At least 3 custom functions, not counting classes
     """Parser CLI flags"""
-    show_listings, fetch, force_fetch, search_symbols = command_parser()
+    parser = command_parser()
+    args = parser.parse_args()
+
+    """Print help message if no CLI flag is given and exit"""
+    if len(sys.argv) == 1:
+        parser.print_help()
+        sys.exit()
 
     """Count psx_listings.csv number of rows"""
     rows = csv_load_rows("psx_listings.csv")
@@ -183,11 +187,11 @@ def main():
         """Count total number of lines in a psx_listings.csv file"""
         # print(sum(csv_load_rows("psx_listings.csv")))
         """Print PSX Listings: Only Run the logic if flag is given"""
-        if search_symbols is not None:  # Custom title for –-search-symbols flag
-            normalized = search_symbols.lower()
+        if args.search_symbols is not None:  # Custom title for –-search-symbols flag
+            normalized = args.search_symbols.lower()
             matched = find_symbols(normalized)
             table = Table(
-                title=f'Pakistan Stock Exchange --- Search results for "{search_symbols}"',
+                title=f'Pakistan Stock Exchange --- Search results for "{args.search_symbols}"',
                 caption=f' Showing "{len(matched)} of {count_rows}" matching entries',
                 expand=True,
                 show_lines=True,
@@ -196,7 +200,7 @@ def main():
         else:
             table = Table(
                 title="Pakistan Stock Exchange --- Listings",
-                caption=f' Showing "{show_listings} of {count_rows}" entries',
+                caption=f' Showing "{args.show_listings} of {count_rows}" entries',
                 expand=True,
                 show_lines=True,
                 header_style="bold #5aba47",
@@ -205,8 +209,8 @@ def main():
         table.add_column("Symbol", justify="center", style="bold grey7")
         table.add_column("Name", justify="center", style="grey11")
         table.add_column("Sector", justify="center", style="grey30")
-        if search_symbols is not None:  # Print all matched searched terms
-            normalized = search_symbols.lower()
+        if args.search_symbols is not None:  # Print all matched searched terms
+            normalized = args.search_symbols.lower()
             matched = find_symbols(normalized)
             i = 1
             for m in matched:
@@ -215,7 +219,7 @@ def main():
             console = Console()
             console.print(table)
             sys.exit()
-        if show_listings in ("all", "ALL", "All"):  # show all listings
+        if args.show_listings in ("all", "ALL", "All"):  # show all listings
             rows = csv_load_rows("psx_listings.csv")
             i = 1
             for row in rows:
@@ -224,20 +228,21 @@ def main():
             console = Console()
             console.print(table)
             sys.exit()
-        elif show_listings is not None:
+        elif args.show_listings is not None:
             if (
-                show_listings.strip().isnumeric() and int(show_listings.strip()) > 0
+                args.show_listings.strip().isnumeric()
+                and int(args.show_listings.strip()) > 0
             ):  # show N listings
-                if int(show_listings) > count_rows:
+                if int(args.show_listings) > count_rows:
                     print()
                     print(
-                        f"[yellow]:warning: You asked for {show_listings} listings, but only {count_rows} are available.[/yellow]\n\n[cyan]Use a number between 1 and {count_rows}.[/cyan]"
+                        f"[yellow]:warning: You asked for {args.show_listings} listings, but only {count_rows} are available.[/yellow]\n\n[cyan]Use a number between 1 and {count_rows}.[/cyan]"
                     )
                     sys.exit()
                 rows = csv_load_rows("psx_listings.csv")
                 i = 0
                 for row in rows:
-                    if i == int(show_listings):
+                    if i == int(args.show_listings):
                         break
                     else:
                         table.add_row(
@@ -250,18 +255,18 @@ def main():
             else:
                 print()
                 print(
-                    f"[red]:warning: FLAG ERROR [bold underline]{show_listings}[/bold underline], only [bold]non-zero positive integers[/bold] are allowed![/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/yellow]"
+                    f"[red]:warning: FLAG ERROR [bold underline]{args.show_listings}[/bold underline], only [bold]non-zero positive integers[/bold] are allowed![/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/yellow]"
                 )
                 sys.exit()
 
         """Fetch and Save SYMBOL data from PSX website"""
-        if fetch is not None:  # When ––fetch flag is given
-            symbol = fetch.strip().upper()
+        if args.fetch is not None:  # When ––fetch flag is given
+            symbol = args.fetch.strip().upper()
             is_symbol_valid(symbol)
             r = fetch_symbol(symbol)
             save_html_file(symbol=symbol, response=r)
-        elif force_fetch is not None:  # When ––force-fetch flag is given
-            symbol = force_fetch.strip().upper()
+        elif args.force_fetch is not None:  # When ––force-fetch flag is given
+            symbol = args.force_fetch.strip().upper()
             print()
             print(
                 f"[dim orange_red1]:warning: Bypassing symbol [bold underline]{symbol}[/bold underline] validation and error checkings!!!\n\n[bold dark_red]:cross_mark: Not recommended for general use, as it might corrupt extracted data. The program might not behave as intended![/bold dark_red]"
