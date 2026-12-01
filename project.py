@@ -21,6 +21,10 @@ def csv_load_rows(filepath):
 def fetch_symbol(symbol):
     # Fetch given symbol data from PSX website
     try:
+        print()
+        print(
+            f"[dim cyan]:hourglass_flowing_sand: Please hold on, fetching stock information for [bold underline]{symbol}[/bold underline] from PSX..."
+        )
         url = f"https://dps.psx.com.pk/company/{symbol}"
         session = requests.session()
         headers = {
@@ -58,6 +62,20 @@ def force_fetch_symbol(symbol):
         sys.exit()
 
 
+def save_html_file(symbol, response):
+    """Save fetched data in an HTML file"""
+    with open(f"{symbol}.html", "w") as f:
+        print()
+        print(
+            f"[dim cyan]:floppy_disk: Wait, writing data to [bold underline]{symbol}.html[/bold underline] file..."
+        )
+        f.write(response.text)
+        print()
+        print(
+            f"[italic green]:white_check_mark: Finished writing [bold underline]{symbol}.html[/bold underline] file to the disk."
+        )
+
+
 def is_symbol_valid(symbol):
     # Exit the program, if symbol is not present in "psx_listings.CSV" file
     print()
@@ -69,7 +87,7 @@ def is_symbol_valid(symbol):
     if symbol not in validation_list:
         print()
         print(
-            f"[red]:cross_mark: Validation failed! Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock Ticker.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX listed companies."
+            f"[red]:cross_mark: Validation failed! Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock listings.[/red][yellow]\n\nPlease use [bold underline]python project.py --show_listings 10[/bold underline] to list down first 10 valid PSX listed companies."
         )
         sys.exit()
     else:
@@ -116,6 +134,12 @@ def command_parser():
     )
     parser.add_argument(
         "-f",
+        "--fetch",
+        metavar="<symbol>",
+        help="fetch symbol (MEBL, HBL, PTC etc.) data from PSX website, validates the symbol, and doesn't run if symbol isn't in the database.",
+    )
+    parser.add_argument(
+        "-ff",
         "--force-fetch",
         metavar="<symbol>",
         help="force fetch symbol data from PSX website, without performing any validation. Helpful if the program doesn't have the updated PSX listings, and you want to bypass the failing validation checks.",
@@ -134,7 +158,7 @@ def command_parser():
         help="print N number/all of the listed companies in the Pakistan Stock Exchange. N only accepts natural numbers(e.g., 1,2,3...)",
     )
     args = parser.parse_args()
-    return (args.show_listings, args.force_fetch, args.search_symbols)
+    return (args.show_listings, args.fetch, args.force_fetch, args.search_symbols)
 
 
 def show_stock_info():
@@ -145,7 +169,7 @@ def show_stock_info():
 def main():
     # TODO: At least 3 custom functions, not counting classes
     """Parser CLI flags"""
-    show_listings, force_fetch, search_symbols = command_parser()
+    show_listings, fetch, force_fetch, search_symbols = command_parser()
 
     """Count psx_listings.csv number of rows"""
     rows = csv_load_rows("psx_listings.csv")
@@ -228,40 +252,22 @@ def main():
                 )
                 sys.exit()
 
-        """Prompt for symbol, and fetch data from PSX website"""
-        if force_fetch is None:  # When the program is run without `––force-fetch` flag
-            symbol = (
-                Prompt.ask(
-                    "[bold cyan]Please Enter the Company Name [dim](SYMBOL: MEBL, HBL etc.)[/dim]"
-                )
-                .upper()
-                .strip()
-            )
+        """Fetch and Save SYMBOL data from PSX website"""
+        if fetch is not None:  # When ––fetch flag is given
+            symbol = fetch.strip().upper()
             is_symbol_valid(symbol)
-            print()
-            print(
-                f"[dim cyan]:hourglass_flowing_sand: Please hold on, fetching stock information for [bold underline]{symbol}[/bold underline] from PSX..."
-            )
             r = fetch_symbol(symbol)
-        else:  # When the program runs with the `––force-fetch` flag
-            symbol = force_fetch.strip()
+            save_html_file(symbol=symbol, response=r)
+        elif force_fetch is not None:  # When ––force-fetch flag is given
+            symbol = force_fetch.strip().upper()
             print()
             print(
                 f"[dim orange_red1]:warning: Bypassing symbol [bold underline]{symbol}[/bold underline] validation and error checkings!!!\n\n[bold dark_red]:cross_mark: Not recommended for general use, as it might corrupt extracted data. The program might not behave as intended![/bold dark_red]"
             )
             r = force_fetch_symbol(symbol)
+            save_html_file(symbol=symbol, response=r)
+            sys.exit()
 
-        """Save fetched data in an HTML file"""
-        with open(f"{symbol}.html", "w") as f:
-            print()
-            print(
-                f"[dim cyan]:floppy_disk: Wait, writing data to [bold underline]{symbol}.html[/bold underline] file..."
-            )
-            f.write(r.text)
-            print()
-            print(
-                f"[italic green]:white_check_mark: Finished writing [bold underline]{symbol}.html[/bold underline] file to the disk."
-            )
     except (KeyboardInterrupt, EOFError):
         print()
         print("[bold italic blue]Closing the program. Goodbye!")
