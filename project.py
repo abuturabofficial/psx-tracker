@@ -12,6 +12,7 @@ import sys
 
 
 def csv_load_rows(filename):
+    # Load 'PSX_LISTINGS.CSV' file rows once, using generator function
     csv_path = f"data/{filename}"
     with open(csv_path) as f:
         reader = csv.DictReader(f)
@@ -20,7 +21,7 @@ def csv_load_rows(filename):
 
 
 def fetch_symbol(symbol):
-    # Fetch given symbol data from PSX website
+    # Fetch given symbol data from PSX website after validation check
     try:
         print()
         print(
@@ -43,6 +44,7 @@ def fetch_symbol(symbol):
 
 
 def force_fetch_symbol(symbol):
+    # Fetch SYMBOL from PSX website without validation check
     try:
         if not symbol.strip():
             print()
@@ -64,7 +66,7 @@ def force_fetch_symbol(symbol):
 
 
 def save_html_file(symbol, response):
-    """Save fetched data in an HTML file"""
+    # Save fetched data in an HTML file
     html_file_path = f"data/{symbol}.html"
     with open(html_file_path, "w") as f:
         print()
@@ -79,7 +81,7 @@ def save_html_file(symbol, response):
 
 
 def is_symbol_valid(symbol):
-    # Exit the program, if symbol is not present in "psx_listings.CSV" file
+    # Exit the program, if symbol is not present in 'PSX_LISTINGS.CSV' file
     print()
     print(
         f"[dim italic cyan]:magnifying_glass_tilted_left: Validating input symbol [bold underline]{symbol}[/bold underline] against PSX official listings..."
@@ -150,7 +152,7 @@ def command_parser():
         "-s",
         "--search-symbols",
         metavar='<keyword> | <"search string">',
-        help="search through our psx_listings to know about a company details or using a symbol to know which company it belongs to. Search term could be a single keyword or bunch of words inside single or double quotes",
+        help="search through our PSX Listings Database to know about a company details or using a symbol to know which company it belongs to. Search term could be a single keyword or bunch of words inside single or double quotes",
     )
     parser.add_argument(
         "-sl",
@@ -177,7 +179,7 @@ def main():
         parser.print_help()
         sys.exit()
 
-    """Count the psx_listings.csv, number of rows"""
+    """Count the 'PSX_LISTINGS.CSV', number of rows"""
     rows = csv_load_rows("psx_listings.csv")
     count_rows = 0
     for row in rows:
