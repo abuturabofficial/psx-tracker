@@ -163,6 +163,22 @@ def command_parser():
     return parser
 
 
+def create_listings_table(title, caption):
+    # Create a table for showing SEARCH results or SYMBOL listings
+    table = Table(
+        title=f"{title}",
+        caption=f"{caption}",
+        expand=True,
+        show_lines=True,
+        header_style="bold #5aba47",
+    )
+    table.add_column("No.", justify="center", style="grey42")
+    table.add_column("Symbol", justify="center", style="bold grey7")
+    table.add_column("Name", justify="center", style="grey11")
+    table.add_column("Sector", justify="center", style="grey30")
+    return table
+
+
 def show_stock_info():
     # TODO:
     pass
@@ -185,32 +201,15 @@ def main():
     for row in rows:
         count_rows += 1
 
-    """Print PSX Listings: Only Run the logic if flag is given"""
-    if args.search_symbols is not None:  # Custom title for –-search-symbols flag
-        normalized = args.search_symbols.lower()
-        matched = find_symbols(normalized)
-        table = Table(
+    """Print/Search PSX Listings: Only Run the logic if flag is given"""
+    if (
+        args.search_symbols is not None
+    ):  # Print all matched searched terms for ––search-symbols flag
+        matched = find_symbols(args.search_symbols.lower().strip())
+        table = create_listings_table(
             title=f'Pakistan Stock Exchange --- Search results for "{args.search_symbols}"',
             caption=f' Showing "{len(matched)} of {count_rows}" matching entries',
-            expand=True,
-            show_lines=True,
-            header_style="bold #5aba47",
         )
-    else:
-        table = Table(
-            title="Pakistan Stock Exchange --- Listings",
-            caption=f' Showing "{args.show_listings.upper()} of {count_rows}" entries',
-            expand=True,
-            show_lines=True,
-            header_style="bold #5aba47",
-        )
-    table.add_column("No.", justify="center", style="grey42")
-    table.add_column("Symbol", justify="center", style="bold grey7")
-    table.add_column("Name", justify="center", style="grey11")
-    table.add_column("Sector", justify="center", style="grey30")
-    if args.search_symbols is not None:  # Print all matched searched terms
-        normalized = args.search_symbols.lower()
-        matched = find_symbols(normalized)
         i = 1
         for m in matched:
             table.add_row(str(i), m["symbol"], m["name"], m["sector"])
@@ -218,16 +217,20 @@ def main():
         console = Console()
         console.print(table)
         sys.exit()
-    if args.show_listings.lower() == "all":  # show all listings
-        rows = csv_load_rows("psx_listings.csv")
-        i = 1
-        for row in rows:
-            table.add_row(str(i), row["symbol"], row["name"], row["sector"])
-            i += 1
-        console = Console()
-        console.print(table)
-        sys.exit()
-    elif args.show_listings is not None:
+    if args.show_listings is not None:
+        table = create_listings_table(
+            title="Pakistan Stock Exchange --- Listings",
+            caption=f' showing "{args.show_listings.upper().strip()} of {count_rows}" entries',
+        )
+        if args.show_listings.lower().strip() == "all":  # show all listings
+            rows = csv_load_rows("psx_listings.csv")
+            i = 1
+            for row in rows:
+                table.add_row(str(i), row["symbol"], row["name"], row["sector"])
+                i += 1
+            console = Console()
+            console.print(table)
+            sys.exit()
         if (
             args.show_listings.strip().isnumeric()
             and int(args.show_listings.strip()) > 0
