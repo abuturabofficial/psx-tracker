@@ -46,10 +46,6 @@ def fetch_symbol(symbol):
 def force_fetch_symbol(symbol):
     # Fetch SYMBOL from PSX website without validation check
     try:
-        if not symbol.strip():
-            print()
-            print(f"[red]:cross_mark: Empty --force-fetch string not allowed![/red]")
-            sys.exit()
         if len(symbol) > 12:
             raise ValueError()
         return fetch_symbol(symbol)
@@ -101,14 +97,20 @@ def is_symbol_valid(symbol):
         )
 
 
+def is_flag_input_empty(s):
+    if not s.strip():
+        print()
+        print(
+            f"[red]:cross_mark: [bold]FLAG ERROR:[/bold] Empty string is not allowed![/red]\n\n[yellow]Please check the usage section with [bold underline]--help[/bold underline] flag.[/yellow]"
+        )
+        sys.exit()
+
+
 def find_symbols(s):
-    # Search PSX listings from CLI
+    # Search PSX listings from CLI using ––search-symbols flag
+    is_flag_input_empty(s)
     normalize = s.strip()
     query = normalize.split()
-    if not query:
-        print()
-        print("[red]:warning: FLAGE EEROR: Search string is empty![/red]")
-        sys.exit()
     matched = []
     rows = csv_load_rows("psx_listings.csv")
     for row in rows:
@@ -218,6 +220,7 @@ def main():
         console.print(table)
         sys.exit()
     if args.show_listings is not None:
+        is_flag_input_empty(args.show_listings)
         table = create_listings_table(
             title="Pakistan Stock Exchange --- Listings",
             caption=f' showing "{args.show_listings.upper().strip()} of {count_rows}" entries',
@@ -262,10 +265,12 @@ def main():
     """Fetch and Save SYMBOL data from PSX website"""
     if args.fetch is not None:  # When ––fetch flag is given
         symbol = args.fetch.strip().upper()
+        is_flag_input_empty(symbol)
         is_symbol_valid(symbol)
         r = fetch_symbol(symbol)
         save_html_file(symbol=symbol, response=r)
     elif args.force_fetch is not None:  # When ––force-fetch flag is given
+        is_flag_input_empty(args.force_fetch)
         symbol = args.force_fetch.strip().upper()
         print()
         print(
