@@ -142,13 +142,13 @@ def command_parser():
         "-f",
         "--fetch",
         metavar="<symbol>",
-        help="fetch symbol (MEBL, HBL, PTC etc.) data from PSX website, validates the symbol, and doesn't run if symbol isn't in the database.",
+        help="fetch symbol (MEBL, HBL, PTC etc.) data from PSX website, validates the symbol, and doesn't run if symbol isn't in the database",
     )
     parser.add_argument(
         "-ff",
         "--force-fetch",
         metavar="<symbol>",
-        help="force fetch symbol data from PSX website, without performing any validation. Helpful if the program doesn't have the updated PSX listings, and you want to bypass the failing validation checks.",
+        help="force fetch symbol data from PSX website, without performing any validation. Helpful if the program doesn't have the updated PSX listings, and you want to bypass the failing validation checks",
     )
     parser.add_argument(
         "-s",
