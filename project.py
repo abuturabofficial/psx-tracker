@@ -105,13 +105,13 @@ def is_flag_input_empty(s):
         sys.exit()
 
 
-def find_symbols(s):
+def find_symbols(q, source):
     # Search PSX listings from CLI using ––search-symbols flag
-    is_flag_input_empty(s)
-    normalize = s.strip()
+    is_flag_input_empty(q)
+    normalize = q.strip()
     query = normalize.split()
     matched = []
-    rows = csv_load_rows("data/psx_listings.csv")
+    rows = csv_load_rows(source)
     for row in rows:
         name_list = row["name"].lower().split()
         sector_list = row["sector"].lower().split()
@@ -207,7 +207,9 @@ def main():
         if (
             args.search_symbols is not None
         ):  # Print all matched searched terms for ––search-symbols flag
-            matched = find_symbols(args.search_symbols.lower().strip())
+            matched = find_symbols(
+                q=args.search_symbols.lower().strip(), source="data/psx_listings.csv"
+            )
             table = create_listings_table(
                 title=f'Pakistan Stock Exchange --- Search results for "{args.search_symbols}"',
                 caption=f' Showing "{len(matched)} of {count_rows}" matching entries',
