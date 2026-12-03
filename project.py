@@ -108,8 +108,7 @@ def is_flag_input_empty(s):
 def find_symbols(q, source):
     # Search PSX listings from CLI using ––search-symbols flag
     is_flag_input_empty(q)
-    normalize = q.strip()
-    query = normalize.split()
+    query = q.strip().split()
     matched = []
     rows = csv_load_rows(source)
     for row in rows:
@@ -124,7 +123,7 @@ def find_symbols(q, source):
     if not matched:
         print()
         print(
-            f"[yellow]No listing match for query [bold underline]{normalize}[/bold underline][/yellow]"
+            f"[yellow]No listing match for query [bold underline]{q.strip()}[/bold underline][/yellow]"
         )
         sys.exit()
     return matched
