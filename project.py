@@ -11,10 +11,10 @@ import csv
 import sys
 
 
-def csv_load_rows(filename):
+def csv_load_rows(filepath):
     # Load 'PSX_LISTINGS.CSV' file rows once, using generator function
-    csv_path = f"data/{filename}"
-    with open(csv_path) as f:
+    # csv_path = f"data/{filename}"
+    with open(filepath) as f:
         reader = csv.DictReader(f)
         for row in reader:
             yield row
@@ -82,7 +82,7 @@ def is_symbol_valid(symbol):
     print(
         f"[dim italic cyan]:magnifying_glass_tilted_left: Validating input symbol [bold underline]{symbol}[/bold underline] against PSX official listings..."
     )
-    rows = csv_load_rows("psx_listings.csv")
+    rows = csv_load_rows("data/psx_listings.csv")
     validation_list = [row["symbol"] for row in rows]
     if symbol not in validation_list:
         print()
@@ -112,7 +112,7 @@ def find_symbols(s):
     normalize = s.strip()
     query = normalize.split()
     matched = []
-    rows = csv_load_rows("psx_listings.csv")
+    rows = csv_load_rows("data/psx_listings.csv")
     for row in rows:
         name_list = row["name"].lower().split()
         sector_list = row["sector"].lower().split()
@@ -198,7 +198,7 @@ def main():
         sys.exit()
 
     """Count the 'PSX_LISTINGS.CSV', number of rows"""
-    rows = csv_load_rows("psx_listings.csv")
+    rows = csv_load_rows("data/psx_listings.csv")
     count_rows = 0
     for row in rows:
         count_rows += 1
@@ -226,7 +226,7 @@ def main():
             caption=f' showing "{args.show_listings.upper().strip()} of {count_rows}" entries',
         )
         if args.show_listings.lower().strip() == "all":  # show all listings
-            rows = csv_load_rows("psx_listings.csv")
+            rows = csv_load_rows("data/psx_listings.csv")
             i = 1
             for row in rows:
                 table.add_row(str(i), row["symbol"], row["name"], row["sector"])
@@ -244,7 +244,7 @@ def main():
                     f"[yellow]:warning: You asked for {args.show_listings} listings, but only {count_rows} are available.[/yellow]\n\n[cyan]Use a number between 1 and {count_rows}.[/cyan]"
                 )
                 sys.exit()
-            rows = csv_load_rows("psx_listings.csv")
+            rows = csv_load_rows("data/psx_listings.csv")
             i = 0
             for row in rows:
                 if i == int(args.show_listings):
