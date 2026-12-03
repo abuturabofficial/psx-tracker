@@ -1,6 +1,17 @@
-# TODO: Add any libs needed by the project
-pytest
-beautifulsoup4
-requests
-fake-useragent
-rich
+beautifulsoup4==4.15.0
+certifi==2026.10.23
+charset-normalizer==3.5.2
+fake-useragent==2.2.0
+idna==3.20
+iniconfig==2.3.1
+markdown-it-py==4.3.0
+mdurl==0.1.2
+packaging==26.3
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+requests==2.34.2
+rich==15.0.0
+soupsieve==4.1.1
+typing_extensions==4.16.0
+urllib3==2.8.0
