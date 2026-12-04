@@ -75,13 +75,13 @@ def save_html_file(symbol, response):
         )
 
 
-def is_symbol_valid(symbol):
+def is_symbol_valid(symbol, source):
     # Exit the program, if symbol is not present in 'PSX_LISTINGS.CSV' file
     print()
     print(
         f"[dim italic cyan]:magnifying_glass_tilted_left: Validating input symbol [bold underline]{symbol}[/bold underline] against PSX official listings..."
     )
-    rows = csv_load_rows("data/psx_listings.csv")
+    rows = csv_load_rows(source)
     validation_list = [row["symbol"] for row in rows]
     if symbol not in validation_list:
         print()
@@ -185,7 +185,6 @@ def show_stock_info():
 
 
 def main():
-    # TODO: At least 3 custom functions, not counting classes
     """Parser CLI flags"""
     parser = command_parser()
     args = parser.parse_args()
@@ -269,7 +268,7 @@ def main():
         if args.fetch is not None:  # When ––fetch flag is given
             symbol = args.fetch.strip().upper()
             is_flag_input_empty(symbol)
-            is_symbol_valid(symbol)
+            is_symbol_valid(symbol=symbol, source="data/psx_listings.csv")
             r = fetch_symbol(symbol)
             save_html_file(symbol=symbol, response=r)
         elif args.force_fetch is not None:  # When ––force-fetch flag is given
