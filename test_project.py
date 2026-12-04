@@ -48,7 +48,7 @@ def test_nonexistent_find_symbols(sample_csv):
 def test_is_flag_input_empty():
     with pytest.raises(
         SystemExit
-    ):  # The program exits with message for empty flag input (Confirm message with `pytest -s` run)
+    ):  # The program exits with message for empty flag input (Confirm message with `pytest ––capture=no` run)
         is_flag_input_empty("")
         is_flag_input_empty("     ")
     assert (
