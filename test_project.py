@@ -1,5 +1,12 @@
 import pytest
-from project import csv_load_rows, find_symbols, is_flag_input_empty, is_symbol_valid
+from project import (
+    csv_load_rows,
+    find_symbols,
+    is_flag_input_empty,
+    is_symbol_valid,
+    create_listings_table,
+)
+from rich.table import Table
 
 
 @pytest.fixture
@@ -64,3 +71,12 @@ def test_is_symbol_valid(sample_csv):
     assert (
         is_symbol_valid(symbol="786", source=sample_csv) == None
     )  # Returns nothing for valid symbol(from SAMPLE.CSV)
+
+
+def test_create_listings_table():
+    table = create_listings_table(title="Unit Test", caption="Using pytest")
+    assert isinstance(
+        table, Table
+    )  # Returns `True` if table is part of the Table object
+    assert table.title == "Unit Test"
+    assert table.caption == "Using pytest"
