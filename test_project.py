@@ -1,17 +1,17 @@
 import pytest
-from project import csv_load_rows
-
-# Content of SAMPLE.CSV file
-CSV_SAMPLE_CONTENT = f'symbol,name,sector\n786,"786 Investments Limited","INV. BANKS / INV. COS. / SECURITIES COS."\nAABS,"Al-Abbas Sugar Mills Limited","SUGAR & ALLIED INDUSTRIES"'
+from project import csv_load_rows, find_symbols
 
 
-def test_csv_load_rows(tmp_path):
-    d = tmp_path / "sub"
-    d.mkdir()
-    p = d / "sample.csv"
-    p.write_text(CSV_SAMPLE_CONTENT, encoding="utf-8")
-    assert p.read_text(encoding="utf-8") == CSV_SAMPLE_CONTENT
-    csv_list = [row for row in csv_load_rows(p)]
+@pytest.fixture
+def sample_csv(tmp_path):
+    CSV_SAMPLE_CONTENT = f'symbol,name,sector\n786,"786 Investments Limited","INV. BANKS / INV. COS. / SECURITIES COS."\nAABS,"Al-Abbas Sugar Mills Limited","SUGAR & ALLIED INDUSTRIES"'
+    path = tmp_path / "sample.csv"
+    path.write_text(CSV_SAMPLE_CONTENT, encoding="utf-8")
+    return path
+
+
+def test_csv_load_rows(sample_csv):
+    csv_list = [row for row in csv_load_rows(sample_csv)]
     assert len(csv_list) == 2
     assert csv_list[0] == {
         "symbol": "786",
@@ -25,6 +25,21 @@ def test_csv_load_rows(tmp_path):
     }
 
 
-def test_csv_file_not_found():
+def test_invalid_file_csv_load_rows():
     with pytest.raises(FileNotFoundError):
-        csv_list = [row for row in csv_load_rows("d/not_sample.csv")]
+        csv_list = [row for row in csv_load_rows("data/not_sample.csv")]
+
+
+def test_find_symbols(sample_csv):
+    assert find_symbols(q="786", source=sample_csv) == [
+        {
+            "symbol": "786",
+            "name": "786 Investments Limited",
+            "sector": "INV. BANKS / INV. COS. / SECURITIES COS.",
+        }
+    ]
+
+
+def test_nonexistent_find_symbols(sample_csv):
+    with pytest.raises(SystemExit):  # The program exits using SYS.EXIT() with message
+        find_symbols(q="hbl", source=sample_csv)
