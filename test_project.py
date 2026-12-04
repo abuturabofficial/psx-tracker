@@ -1,5 +1,5 @@
 import pytest
-from project import csv_load_rows, find_symbols
+from project import csv_load_rows, find_symbols, is_flag_input_empty
 
 
 @pytest.fixture
@@ -43,3 +43,14 @@ def test_find_symbols(sample_csv):
 def test_nonexistent_find_symbols(sample_csv):
     with pytest.raises(SystemExit):  # The program exits using SYS.EXIT() with message
         find_symbols(q="hbl", source=sample_csv)
+
+
+def test_is_flag_input_empty():
+    with pytest.raises(
+        SystemExit
+    ):  # The program exits with message for empty flag input (Confirm message with `pytest -s` run)
+        is_flag_input_empty("")
+        is_flag_input_empty("     ")
+    assert (
+        is_flag_input_empty("hbl") == None
+    )  # For nonempty string, the function doesn't return anything
