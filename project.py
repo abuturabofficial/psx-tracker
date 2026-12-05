@@ -192,12 +192,12 @@ def show_stock_info(symbol):
     is_symbol_valid(normalize, source="data/psx_listings.csv")
     filepath = f"data/{normalize}.html"
     try:
-        with open(f"data/{normalize}.html", "r") as f:
+        with open(filepath, "r") as f:
             return f.read()
     except FileNotFoundError:
         print()
         print(
-            f"[red]No data found for [bold underline]{symbol}[/bold underline] (looked for {filepath})[/red]\n\n[yellow]Run: [bold underline]python project.py --fetch {symbol}[/bold underline] first to retrieve stock information"
+            f"[red]:cross_mark: No data found for [bold underline]{normalize}[/bold underline] (looked for {filepath})[/red]\n\n[yellow]:information:  Fetch is first with: (to retrieve stock information data for extraction)\n      [bold underline]python project.py --fetch {normalize}[/bold underline]"
         )
         sys.exit()
 
