@@ -373,6 +373,8 @@ def main():
         )  # Get last day closing price
         print("LDCP:", last_day_closing_price)
         ask_price = get_sibling_tag_text(soup=soup, string="Ask Price")  # Get ask Price
+        if "0.00" in ask_price:
+            ask_price = "Market Closed"
         print("Ask Price:", ask_price)
 
 
