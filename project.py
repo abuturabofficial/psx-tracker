@@ -331,6 +331,7 @@ def main():
 
         if soup.title is not None:  # Get title
             title = soup.title.text
+            print()
             print("Title:", title)
 
         quote_date = get_parent_tag_text(
