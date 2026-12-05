@@ -1,4 +1,5 @@
 import requests
+from bs4 import BeautifulSoup
 from fake_useragent import UserAgent
 from rich.console import Console
 from rich.table import Table
@@ -160,6 +161,12 @@ def command_parser():
         metavar="N | all",
         help="print N number/all of the listed companies in the Pakistan Stock Exchange. N only accepts natural numbers(e.g., 1,2,3...)",
     )
+    parser.add_argument(
+        "-i",
+        "--stock-info",
+        metavar="<symobl>",
+        help="print stock info for SYMBOL",
+    )
     return parser
 
 
@@ -179,9 +186,38 @@ def create_listings_table(title, caption):
     return table
 
 
-def show_stock_info():
-    # TODO:
-    pass
+def show_stock_info(symbol):
+    normalize = symbol.upper().strip()
+    is_flag_input_empty(normalize)
+    is_symbol_valid(normalize, source="data/psx_listings.csv")
+    filepath = f"data/{normalize}.html"
+    try:
+        with open(f"data/{normalize}.html", "r") as f:
+            return f.read()
+    except FileNotFoundError:
+        print()
+        print(
+            f"[red]No data found for [bold underline]{symbol}[/bold underline] (looked for {filepath})[/red]\n\n[yellow]Run: [bold underline]python project.py --fetch {symbol}[/bold underline] first to retrieve stock information"
+        )
+        sys.exit()
+
+
+def get_parent_tag_text(soup, tag):
+    label = soup.find("div", class_=tag)
+    if label is None:
+        raise LookupError()
+    else:
+        return label.get_text(strip=True)
+
+
+def get_sibling_tag_text(soup, string):
+    label = soup.find("div", class_="stats")
+    if label is None:
+        raise LookupError()
+    else:
+        stats_item = label.find_next(class_="stats_label", string=string)
+        stats_value = stats_item.find_next_sibling("div", class_="stats_value")
+        return stats_value.get_text(strip=True)
 
 
 def main():
@@ -287,6 +323,56 @@ def main():
             "[red]:warning: PSX listings database is missing, please use [bold underline]--force-fetch SYMBOL[/bold underline] flag to extract data without validation!\n\n[yellow]The CLI flags [bold underline]--fetch | --search-symbols | --show-listings[/bold underline] will not be available[/yellow]"
         )
         sys.exit()
+
+    """Extract and Show Stock Info using BeautifulSoup"""
+    if args.stock_info is not None:
+        html = show_stock_info(args.stock_info)
+        soup = BeautifulSoup(html, "html.parser")
+
+        if soup.title is not None:  # Get title
+            title = soup.title.text
+            print("Title:", title)
+
+        quote_date = get_parent_tag_text(
+            soup=soup, tag="quote__date"
+        )  # Get SYMBOL data retrieval time
+        _, retrieval_time = quote_date.split("^ As of")
+        print("Retrieval Time:", retrieval_time.strip())
+
+        # SYMBOL Overview
+        open_price = get_sibling_tag_text(soup=soup, string="Open")  # Open price
+        print("Open:", open_price)
+        high_price = get_sibling_tag_text(soup=soup, string="High")  # High price
+        print("High:", high_price)
+        low_price = get_sibling_tag_text(soup=soup, string="Low")  # Low price
+        print("Low:", low_price)
+        total_volume = get_sibling_tag_text(
+            soup=soup, string="Volume"
+        )  # Total symbol Volume
+        print("Volume:", total_volume)
+
+        # Bidding information
+        current_price = get_parent_tag_text(
+            soup=soup, tag="quote__close"
+        )  # Get the current price
+        print("Current Price:", current_price)
+        change_price = get_parent_tag_text(
+            soup=soup, tag="change__value"
+        )  # Get the change value/percent of a current price change percent
+        if "-" in change_price:
+            change_price = "▼" + change_price
+        else:
+            change_price = "▲" + change_price
+        print("Change Price:", change_price)
+        change_percent = get_parent_tag_text(soup=soup, tag="change__percent")
+        print("Change Percent:", change_percent)
+
+        last_day_closing_price = get_sibling_tag_text(
+            soup=soup, string="LDCP"
+        )  # Get last day closing price
+        print("LDCP:", last_day_closing_price)
+        ask_price = get_sibling_tag_text(soup=soup, string="Ask Price")  # Get ask Price
+        print("Ask Price:", ask_price)
 
 
 if __name__ == "__main__":
