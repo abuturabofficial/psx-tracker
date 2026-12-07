@@ -197,7 +197,7 @@ def show_stock_info(symbol):
     except FileNotFoundError:
         print()
         print(
-            f"[red]:cross_mark: No data found for [bold underline]{normalize}[/bold underline] (looked for {filepath})[/red]\n\n[yellow]:information:  Fetch is first with: (to retrieve stock information data for extraction)\n    [bold underline]python project.py --fetch {normalize}[/bold underline]"
+            f"[red]:cross_mark: No data found for [bold underline]{normalize}[/bold underline] (looked for {filepath})[/red]\n\n[yellow]:information:  Fetch it first with: (to retrieve stock information data for extraction)\n    [bold underline]python project.py --fetch {normalize}[/bold underline]"
         )
         sys.exit()
 
