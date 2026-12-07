@@ -173,8 +173,8 @@ def command_parser():
 def create_listings_table(title, caption):
     # Create a table for showing SEARCH results or SYMBOL listings
     table = Table(
-        title=f"{title}",
-        caption=f"{caption}",
+        title=title,
+        caption=caption,
         expand=True,
         show_lines=True,
         header_style="bold #5aba47",
