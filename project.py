@@ -76,15 +76,38 @@ def save_html_file(symbol, response):
         )
 
 
+def validate_html_file(symbol, soup):
+    # Validate HTML data
+    normalize = symbol.strip().upper()
+    if soup.h2 is not None:
+        print()
+        print(
+            f"[cyan dim]:magnifying_glass_tilted_left: Validating [bold underline]{normalize}.html[/bold underline] file, for extractable stock information..."
+        )
+        heading_2 = soup.h2.text
+        if "404" in heading_2.strip().lower():
+            print()
+            print(
+                f"[red]:cross_mark: Found invalid data in [bold underline]{normalize}.html[/bold underline] file\n\n[yellow]Please check your SYMBOL spellings and make sure it's a valid PSX symbol, if you have fetched it with [bold underline]--force-fetch[/bold underline] flag"
+            )
+            sys.exit()
+        else:
+            print()
+            print(
+                f"[green]:white_check_mark: Validation Successful. The file [bold underline]{normalize}.html[/bold underline] contains valid HTML extraction data."
+            )
+
+
 def is_symbol_valid(symbol, source):
     # Exit the program, if symbol is not present in 'PSX_LISTINGS.CSV' file
+    normalize = symbol.strip().upper()
     print()
     print(
-        f"[dim italic cyan]:magnifying_glass_tilted_left: Validating input symbol [bold underline]{symbol}[/bold underline] against PSX official listings..."
+        f"[dim italic cyan]:magnifying_glass_tilted_left: Validating input symbol [bold underline]{normalize}[/bold underline] against PSX official listings..."
     )
     rows = csv_load_rows(source)
     validation_list = [row["symbol"] for row in rows]
-    if symbol not in validation_list:
+    if normalize not in validation_list:
         print()
         print(
             f"[red]:cross_mark: Validation failed! Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock listings.[/red][yellow]\n\nPlease use [bold underline]python project.py --show-listings 10[/bold underline] to list down first 10 valid PSX listed companies."
@@ -93,7 +116,7 @@ def is_symbol_valid(symbol, source):
     else:
         print()
         print(
-            f"[italic green]:white_heavy_check_mark: Validation Successful. The ticker [bold underline]{symbol}[/bold underline] is valid."
+            f"[italic green]:white_heavy_check_mark: Validation Successful. The ticker [bold underline]{normalize}[/bold underline] is valid."
         )
 
 
@@ -193,9 +216,9 @@ def create_listings_table(title, caption):
 
 
 def show_stock_info(symbol):
+    # Check if <SYMBOL>.HTML file is present
     normalize = symbol.upper().strip()
     is_flag_input_empty(normalize)
-    is_symbol_valid(normalize, source="data/psx_listings.csv")
     filepath = f"data/{normalize}.html"
     try:
         with open(filepath, "r") as f:
@@ -212,6 +235,10 @@ def force_show_stock_info(symbol):
     normalize = symbol.upper().strip()
     is_flag_input_empty(normalize)
     filepath = f"data/{normalize}.html"
+    print()
+    print(
+        f"[orange_red1]:warning: Bypassing symbol [bold underline]{normalize}[/bold underline] validation and error checkings!!![/orange_red1]"
+    )
     try:
         with open(filepath, "r") as f:
             return f.read()
@@ -365,7 +392,7 @@ def main():
             symbol = args.force_fetch.strip().upper()
             print()
             print(
-                f"[dim orange_red1]:warning: Bypassing symbol [bold underline]{symbol}[/bold underline] validation and error checkings!!!\n\n[bold dark_red]:cross_mark: Not recommended for general use, as it might corrupt extracted data. The program might not behave as intended![/bold dark_red]"
+                f"[orange_red1]:warning: Bypassing symbol [bold underline]{symbol}[/bold underline] validation and error checkings!!![/orange_red1]\n\n[bold dark_red]:cross_mark: Not recommended for general use, as it might corrupt extracted data. The program might not behave as intended![/bold dark_red]"
             )
             r = force_fetch_symbol(symbol)
             save_html_file(symbol=symbol, response=r)
@@ -383,21 +410,17 @@ def main():
     if args.force_stock_info is not None:
         html = force_show_stock_info(args.force_stock_info)
         soup = BeautifulSoup(html, "html.parser")
-        if soup.h2 is not None:
-            heading_2 = soup.h2.text
-            if "404" in heading_2.strip().lower():
-                print()
-                print(
-                    f"[red]:cross_mark: Found invalid data in [bold underline]{args.force_stock_info.strip().upper()}.html[/bold underline] file\n\n[yellow]Please check your SYMBOL spellings and make sure it's a valid PSX symbol, if you have fetched it with [bold underline]--force-fetch[/bold underline] flag"
-                )
-                sys.exit()
-            else:
-                args.stock_info = (
-                    args.force_stock_info
-                )  # Should print stock info normally for symbols with valid data files
+        validate_html_file(symbol=args.force_stock_info, soup=soup)
+        args.stock_info = args.force_stock_info  # To print validated HTML info
+
     if args.stock_info is not None:
         html = show_stock_info(args.stock_info)
         soup = BeautifulSoup(html, "html.parser")
+        if (
+            args.force_stock_info is None
+        ):  # Only checking valid symbol if ––force-stock-info flag is not given
+            is_symbol_valid(symbol=args.stock_info, source="data/psx_listings.csv")
+            validate_html_file(symbol=args.stock_info, soup=soup)
 
         quote_date = get_parent_tag_text(
             soup=soup, tag="quote__date"
