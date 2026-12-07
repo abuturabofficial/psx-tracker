@@ -202,6 +202,38 @@ def show_stock_info(symbol):
         sys.exit()
 
 
+def create_stock_overview_table(title, caption, **cols):
+    # Create a table for stock overview information
+    table = Table(
+        title=title,
+        caption=caption,
+        expand=True,
+        show_lines=True,
+        header_style="bold grey0",
+    )
+    table.add_column("Retrieval Time", justify="center", style="grey42")
+    table.add_column(cols["first"], justify="center", style="grey19")
+    table.add_column(cols["second"], justify="center", style="grey19")
+    table.add_column(cols["third"], justify="center", style="grey19")
+    table.add_column(cols["fourth"], justify="center", style="grey19")
+    return table
+
+
+def create_bidding_info_table(title, caption, **cols):
+    # Create a table for bidding information
+    table = Table(
+        title=title,
+        caption=caption,
+        expand=True,
+        show_lines=True,
+        header_style="bold grey0",
+    )
+    table.add_column("Current Price", justify="center", style="grey19")
+    table.add_column("LDCP", justify="center", style="grey42")
+    table.add_column("Ask Price", justify="center", style="cyan")
+    return table
+
+
 def get_parent_tag_text(soup, tag):
     label = soup.find("div", class_=tag)
     if label is None:
@@ -329,53 +361,70 @@ def main():
         html = show_stock_info(args.stock_info)
         soup = BeautifulSoup(html, "html.parser")
 
-        if soup.title is not None:  # Get title
-            title = soup.title.text
-            print()
-            print("Title:", title)
-
         quote_date = get_parent_tag_text(
             soup=soup, tag="quote__date"
         )  # Get SYMBOL data retrieval time
         _, retrieval_time = quote_date.split("^ As of")
-        print("Retrieval Time:", retrieval_time.strip())
 
         # SYMBOL Overview
         open_price = get_sibling_tag_text(soup=soup, string="Open")  # Open price
-        print("Open:", open_price)
         high_price = get_sibling_tag_text(soup=soup, string="High")  # High price
-        print("High:", high_price)
         low_price = get_sibling_tag_text(soup=soup, string="Low")  # Low price
-        print("Low:", low_price)
         total_volume = get_sibling_tag_text(
             soup=soup, string="Volume"
         )  # Total symbol Volume
-        print("Volume:", total_volume)
+
+        # Create stock overview info table
+        if soup.title is not None:  # Get title
+            title = soup.title.text
+            table = create_stock_overview_table(
+                title=title,
+                caption=f"Showing stock overview for {args.stock_info.strip().upper()}",
+                first="Open",
+                second="High",
+                third="Low",
+                fourth="Volume",
+            )
+            table.add_row(
+                retrieval_time, open_price, high_price, low_price, total_volume
+            )
+            console = Console()
+            print()
+            console.print(table)
 
         # Bidding information
         current_price = get_parent_tag_text(
             soup=soup, tag="quote__close"
         )  # Get the current price
-        print("Current Price:", current_price)
-        change_price = get_parent_tag_text(
+        change_value = get_parent_tag_text(
             soup=soup, tag="change__value"
         )  # Get the change value/percent of a current price change percent
-        if "-" in change_price:
-            change_price = "▼" + change_price
-        else:
-            change_price = "▲" + change_price
-        print("Change Price:", change_price)
         change_percent = get_parent_tag_text(soup=soup, tag="change__percent")
-        print("Change Percent:", change_percent)
+        if "-" in change_value:
+            change_value = "▼" + change_value
+            change_price = Text(current_price)
+            change_price.append(f" {change_value}{change_percent}", style="red")
+        else:
+            change_value = "▲" + change_value
+            change_price = Text(current_price)
+            change_price.append(f" {change_value}{change_percent}", style="green")
 
         last_day_closing_price = get_sibling_tag_text(
             soup=soup, string="LDCP"
         )  # Get last day closing price
-        print("LDCP:", last_day_closing_price)
         ask_price = get_sibling_tag_text(soup=soup, string="Ask Price")  # Get ask Price
         if "0.00" in ask_price:
-            ask_price = "Market Closed"
-        print("Ask Price:", ask_price)
+            ask_price = Text("Market Closed", style="bright_yellow")
+
+        # Create bidding info table
+        table = create_bidding_info_table(
+            title="Bidding Information",
+            caption=f"Bidding overview for {args.stock_info.strip().upper()}\n\n*LDCP = Last Day Closing Price",
+        )
+        table.add_row(change_price, last_day_closing_price, ask_price)
+        console = Console()
+        print()
+        console.print(table)
 
 
 if __name__ == "__main__":
