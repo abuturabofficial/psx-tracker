@@ -167,6 +167,12 @@ def command_parser():
         metavar="<symobl>",
         help="print stock info for SYMBOL",
     )
+    parser.add_argument(
+        "-fi",
+        "--force-stock-info",
+        metavar="<symobl>",
+        help="print stock info for SYMBOL, this flag doesn't validate any symbol input and compliments --force-fetch flag, by allowing printing the stock information if the program doesn't have the updated PSX listings",
+    )
     return parser
 
 
@@ -190,6 +196,21 @@ def show_stock_info(symbol):
     normalize = symbol.upper().strip()
     is_flag_input_empty(normalize)
     is_symbol_valid(normalize, source="data/psx_listings.csv")
+    filepath = f"data/{normalize}.html"
+    try:
+        with open(filepath, "r") as f:
+            return f.read()
+    except FileNotFoundError:
+        print()
+        print(
+            f"[red]:cross_mark: No data found for [bold underline]{normalize}[/bold underline] (looked for {filepath})[/red]\n\n[yellow]:information:  Fetch it first with: (to retrieve stock information data for extraction)\n    [bold underline]python project.py --fetch {normalize}[/bold underline]"
+        )
+        sys.exit()
+
+
+def force_show_stock_info(symbol):
+    normalize = symbol.upper().strip()
+    is_flag_input_empty(normalize)
     filepath = f"data/{normalize}.html"
     try:
         with open(filepath, "r") as f:
@@ -357,6 +378,23 @@ def main():
         sys.exit()
 
     """Extract and Show Stock Info using BeautifulSoup"""
+
+    # Bypass validation for printing stock information using '––force-stock-info' flag
+    if args.force_stock_info is not None:
+        html = force_show_stock_info(args.force_stock_info)
+        soup = BeautifulSoup(html, "html.parser")
+        if soup.h2 is not None:
+            heading_2 = soup.h2.text
+            if "404" in heading_2.strip().lower():
+                print()
+                print(
+                    f"[red]:cross_mark: Found invalid data in [bold underline]{args.force_stock_info.strip().upper()}.html[/bold underline] file\n\n[yellow]Please check your SYMBOL spellings and make sure it's a valid PSX symbol, if you have fetched it with [bold underline]--force-fetch[/bold underline] flag"
+                )
+                sys.exit()
+            else:
+                args.stock_info = (
+                    args.force_stock_info
+                )  # Should print stock info normally for symbols with valid data files
     if args.stock_info is not None:
         html = show_stock_info(args.stock_info)
         soup = BeautifulSoup(html, "html.parser")
