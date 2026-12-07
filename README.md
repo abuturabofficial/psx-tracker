@@ -2,6 +2,9 @@
 
 Pakistan Stock Exchange (PSX) Tracker is a command-line (CLI) based tool, to programmatically fetch stock prices and their historical data using ticker symbol (e.g., MEBL, HBL etc.)
 
+> [!INFO]
+> Due to limited scope of the project, you will need to manually fetch (`python project.py --fetch <symbol>`) information and verify if the data is out-of-date (by looking at `Retrieval Time` header).
+
 #### Video Demo: <URL HERE>
 
 #### Description
@@ -17,5 +20,9 @@ I'm pretty enjoying this project. But it's get complex for the final project to 
 - [ ] If market is in session, the data should be fetch every time user asks for it, regardless of already present file
 - [ ] Add `--refresh/-r` flag to allow user to fetch data anyway regardless the market is closed or on holiday
 
-> [!WARNING]
-> This project is intended for proof of work and research purposes only. All the data represented is owned by their respective copyright owners.
+<details open>
+<summary>⚠️ <strong>Disclaimer:</strong></summary>
+
+> This project is intended for proof of work and research purposes only. All the data represented as is, and owned by their respective copyright owners.
+
+</details>
