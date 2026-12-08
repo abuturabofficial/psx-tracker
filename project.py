@@ -39,7 +39,9 @@ def fetch_symbol(symbol):
         return session.get(url, headers=headers)
     except requests.exceptions.RequestException:
         print()
-        print("[bold red]:warning: Couldn't fetch your data!!! Try again later.")
+        print(
+            "[bold red]:cross_mark: Couldn't fetch your data!!![/bold red]\n\n[bright_yellow]Make sure you're connected to the Internet. Try again later![/bright_yellow]"
+        )
         sys.exit()
 
 
@@ -51,7 +53,9 @@ def force_fetch_symbol(symbol):
         return fetch_symbol(symbol)
     except requests.exceptions.RequestException:
         print()
-        print("[bold red]:warning: Couldn't fetch your data!!! Try again later.")
+        print(
+            "[bold red]:cross_mark: Couldn't fetch your data!!![/bold red]\n\n[bright_yellow]Make sure you're connected to the Internet. Try again later![/bright_yellow]"
+        )
         sys.exit()
     except ValueError:
         print()
