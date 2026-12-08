@@ -1,3 +1,4 @@
+from typing import Iterator
 import requests
 from bs4 import BeautifulSoup
 from fake_useragent import UserAgent
@@ -12,7 +13,7 @@ import csv
 import sys
 
 
-def csv_load_rows(filepath):
+def csv_load_rows(filepath: str) -> Iterator[dict[str, str]]:
     # Load 'PSX_LISTINGS.CSV' file rows once, using generator function
     with open(filepath) as f:
         reader = csv.DictReader(f)
@@ -20,7 +21,7 @@ def csv_load_rows(filepath):
             yield row
 
 
-def fetch_symbol(symbol):
+def fetch_symbol(symbol: str) -> requests.Response:
     # Fetch given symbol data from PSX website after validation check
     try:
         print()
@@ -45,7 +46,7 @@ def fetch_symbol(symbol):
         sys.exit()
 
 
-def force_fetch_symbol(symbol):
+def force_fetch_symbol(symbol: str):
     # Fetch SYMBOL from PSX website without validation check
     try:
         if len(symbol) > 12:
@@ -65,7 +66,7 @@ def force_fetch_symbol(symbol):
         sys.exit()
 
 
-def save_html_file(symbol, response):
+def save_html_file(symbol: str, response: requests.Response) -> None:
     # Save fetched data in an HTML file
     html_file_path = f"data/{symbol}.html"
     with open(html_file_path, "w") as f:
@@ -80,7 +81,7 @@ def save_html_file(symbol, response):
         )
 
 
-def validate_html_file(symbol, soup):
+def validate_html_file(symbol: str, soup: BeautifulSoup) -> None:
     # Validate HTML data
     normalize = symbol.strip().upper()
     if soup.h2 is not None:
@@ -104,7 +105,7 @@ def validate_html_file(symbol, soup):
             )
 
 
-def is_symbol_valid(symbol, source):
+def is_symbol_valid(symbol: str, source: str) -> None:
     # Exit the program, if symbol is not present in 'PSX_LISTINGS.CSV' file
     normalize = symbol.strip().upper()
     print()
@@ -126,7 +127,7 @@ def is_symbol_valid(symbol, source):
         )
 
 
-def is_flag_input_empty(s):
+def is_flag_input_empty(s: str):
     if not s.strip():
         print()
         print(
