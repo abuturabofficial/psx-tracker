@@ -85,7 +85,9 @@ def validate_html_file(symbol, soup):
             f"[cyan dim]:magnifying_glass_tilted_left: Validating [bold underline]{normalize}.html[/bold underline] file, for extractable stock information..."
         )
         heading_2 = soup.h2.text
-        if "404" in heading_2.strip().lower():
+        if all(
+            (q in heading_2) for q in ["404", "Not", "Found"]
+        ):  # Only returns true if whole string '404 Not Found' matches
             print()
             print(
                 f"[red]:cross_mark: Found invalid data in [bold underline]{normalize}.html[/bold underline] file\n\n[yellow]Please check your SYMBOL spellings and make sure it's a valid PSX symbol, if you have fetched it with [bold underline]--force-fetch[/bold underline] flag"
@@ -232,6 +234,7 @@ def show_stock_info(symbol):
 
 
 def force_show_stock_info(symbol):
+    # Force print stock information bypassing SYMBOL validation check
     normalize = symbol.upper().strip()
     is_flag_input_empty(normalize)
     filepath = f"data/{normalize}.html"
