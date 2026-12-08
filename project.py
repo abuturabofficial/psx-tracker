@@ -260,7 +260,7 @@ def force_show_stock_info(symbol):
 def create_stock_overview_table(title, caption, **cols):
     # Create a table for stock overview information
     table = Table(
-        title=title,
+        title=f"[bold]{title}[/bold]",
         caption=caption,
         expand=True,
         show_lines=True,
@@ -277,7 +277,7 @@ def create_stock_overview_table(title, caption, **cols):
 def create_bidding_info_table(title, caption, **cols):
     # Create a table for bidding information
     table = Table(
-        title=title,
+        title=f"[bold]{title}[/bold]",
         caption=caption,
         expand=True,
         show_lines=True,
