@@ -40,7 +40,7 @@ def fetch_symbol(symbol):
     except requests.exceptions.RequestException:
         print()
         print(
-            "[bold red]:cross_mark: Couldn't fetch your data!!![/bold red]\n\n[bright_yellow]Make sure you're connected to the Internet. Try again later![/bright_yellow]"
+            "[bold red]:cross_mark: Couldn't fetch your data!!![/bold red]\n\n[yellow]Make sure you're connected to the Internet. Try again later![/yellow]"
         )
         sys.exit()
 
@@ -54,7 +54,7 @@ def force_fetch_symbol(symbol):
     except requests.exceptions.RequestException:
         print()
         print(
-            "[bold red]:cross_mark: Couldn't fetch your data!!![/bold red]\n\n[bright_yellow]Make sure you're connected to the Internet. Try again later![/bright_yellow]"
+            "[bold red]:cross_mark: Couldn't fetch your data!!![/bold red]\n\n[yellow]Make sure you're connected to the Internet. Try again later![/yellow]"
         )
         sys.exit()
     except ValueError:
