@@ -188,13 +188,13 @@ def command_parser():
     )
     parser.add_argument(
         "-i",
-        "--stock-info",
+        "--show-info",
         metavar="<symobl>",
         help="print stock info for SYMBOL",
     )
     parser.add_argument(
         "-fi",
-        "--force-stock-info",
+        "--force-show-info",
         metavar="<symobl>",
         help="print stock info for SYMBOL, this flag doesn't validate any symbol input and compliments --force-fetch flag, by allowing printing the stock information if the program doesn't have the updated PSX listings",
     )
@@ -286,6 +286,7 @@ def create_bidding_info_table(title, caption, **cols):
 
 
 def get_parent_tag_text(soup, tag):
+    # Get text string for parent tag
     label = soup.find("div", class_=tag)
     if label is None:
         raise LookupError()
@@ -294,6 +295,7 @@ def get_parent_tag_text(soup, tag):
 
 
 def get_sibling_tag_text(soup, string):
+    # Get text string for sibling tag
     label = soup.find("div", class_="stats")
     if label is None:
         raise LookupError()
@@ -409,21 +411,21 @@ def main():
 
     """Extract and Show Stock Info using BeautifulSoup"""
 
-    # Bypass validation for printing stock information using '––force-stock-info' flag
-    if args.force_stock_info is not None:
-        html = force_show_stock_info(args.force_stock_info)
+    # Bypass validation for printing stock information using '––force-show-info' flag
+    if args.force_show_info is not None:
+        html = force_show_stock_info(args.force_show_info)
         soup = BeautifulSoup(html, "html.parser")
-        validate_html_file(symbol=args.force_stock_info, soup=soup)
-        args.stock_info = args.force_stock_info  # To print validated HTML info
+        validate_html_file(symbol=args.force_show_info, soup=soup)
+        args.show_info = args.force_show_info  # To print validated HTML info
 
-    if args.stock_info is not None:
-        html = show_stock_info(args.stock_info)
+    if args.show_info is not None:
+        html = show_stock_info(args.show_info)
         soup = BeautifulSoup(html, "html.parser")
         if (
-            args.force_stock_info is None
-        ):  # Only checking valid symbol if ––force-stock-info flag is not given
-            is_symbol_valid(symbol=args.stock_info, source="data/psx_listings.csv")
-            validate_html_file(symbol=args.stock_info, soup=soup)
+            args.force_show_info is None
+        ):  # Only performing symbol validation if '––force-show-info' flag is not given
+            is_symbol_valid(symbol=args.show_info, source="data/psx_listings.csv")
+            validate_html_file(symbol=args.show_info, soup=soup)
 
         quote_date = get_parent_tag_text(
             soup=soup, tag="quote__date"
@@ -443,7 +445,7 @@ def main():
             title = soup.title.text
             table = create_stock_overview_table(
                 title=title,
-                caption=f"Showing stock overview for {args.stock_info.strip().upper()}",
+                caption=f"Showing stock overview for {args.show_info.strip().upper()}",
                 first="Open",
                 second="High",
                 third="Low",
@@ -483,7 +485,7 @@ def main():
         # Create bidding info table
         table = create_bidding_info_table(
             title="Bidding Information",
-            caption=f"Bidding overview for {args.stock_info.strip().upper()}\n\n*LDCP = Last Day Closing Price",
+            caption=f"Bidding overview for {args.show_info.strip().upper()}\n\n*LDCP = Last Day Closing Price",
         )
         table.add_row(change_price, last_day_closing_price, ask_price)
         console = Console()
