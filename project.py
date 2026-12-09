@@ -14,7 +14,7 @@ import sys
 import os
 
 
-def csv_load_rows(filepath: str) -> Iterator[dict[str, str]]:
+def load_csv_rows(filepath: str) -> Iterator[dict[str, str]]:
     # Load 'PSX_LISTINGS.CSV' file rows once, using generator function
     try:
         with open(filepath) as f:
@@ -31,7 +31,7 @@ def csv_load_rows(filepath: str) -> Iterator[dict[str, str]]:
 
 def count_csv_rows(filepath: str) -> int:
     # Count in the 'PSX_LISTINGS.CSV', number of rows
-    rows = csv_load_rows("data/psx_listings.csv")
+    rows = load_csv_rows("data/psx_listings.csv")
     count_rows = 0
     for row in rows:
         count_rows += 1
@@ -130,12 +130,12 @@ def is_symbol_valid(symbol: str, source: str) -> None:
     print(
         f"[dim italic cyan]:magnifying_glass_tilted_left: Validating input symbol [bold underline]{normalize}[/bold underline] against PSX official listings..."
     )
-    rows = csv_load_rows(source)
+    rows = load_csv_rows(source)
     validation_list = [row["symbol"] for row in rows]
     if normalize not in validation_list:
         print()
         print(
-            f"[red]:cross_mark: Validation failed! Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock listings.[/red][yellow]\n\nPlease use [bold underline]python project.py --show-listings 10[/bold underline] to list down first 10 valid PSX listed companies."
+            f"[red]:cross_mark: Validation failed! Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock listings.[/red][yellow]\n\n[bright_green]:information:  Please use [bold underline]python project.py --show-listings 10[/bold underline] to list down first 10 valid PSX listed companies.[/bright_green]"
         )
         sys.exit()
     else:
@@ -149,7 +149,7 @@ def is_flag_input_empty(s: str):
     if not s.strip():
         print()
         print(
-            f"[red]:cross_mark: [bold]FLAG ERROR:[/bold] Empty string is not allowed![/red]\n\n[yellow]Please check the usage section with [bold underline]--help[/bold underline] flag.[/yellow]"
+            f"[red]:cross_mark: [bold]FLAG ERROR:[/bold] Empty string is not allowed![/red]\n\n[bright_green]:information:  Please check the usage section with [bold underline]--help[/bold underline] flag.[/bright_green]"
         )
         sys.exit()
 
@@ -159,7 +159,7 @@ def find_symbols(q, source):
     is_flag_input_empty(q)
     query = q.strip().split()
     matched = []
-    rows = csv_load_rows(source)
+    rows = load_csv_rows(source)
     for row in rows:
         name_list = row["name"].lower().split()
         sector_list = row["sector"].lower().split()
@@ -365,7 +365,7 @@ def main():
             caption=f' showing "{args.show_listings.upper().strip()} of {count_rows}" entries',
         )
         if args.show_listings.lower().strip() == "all":  # show all listings
-            rows = csv_load_rows("data/psx_listings.csv")
+            rows = load_csv_rows("data/psx_listings.csv")
             i = 1
             for row in rows:
                 table.add_row(str(i), row["symbol"], row["name"], row["sector"])
@@ -383,7 +383,7 @@ def main():
                     f"[yellow]:warning: You asked for {args.show_listings} listings, but only {count_rows} are available.[/yellow]\n\n[cyan]Use a number between 1 and {count_rows}.[/cyan]"
                 )
                 sys.exit()
-            rows = csv_load_rows("data/psx_listings.csv")
+            rows = load_csv_rows("data/psx_listings.csv")
             i = 0
             for row in rows:
                 if i == int(args.show_listings):
@@ -397,7 +397,7 @@ def main():
         else:
             print()
             print(
-                f"[red]:warning: FLAG ERROR [bold underline]{args.show_listings}[/bold underline], only [bold]non-zero positive integers[/bold] are allowed![/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/yellow]"
+                f"[red]:warning: FLAG ERROR [bold underline]{args.show_listings}[/bold underline], only [bold]non-zero positive integers[/bold] are allowed![/red]\n\n[bright_green]:information:  Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/bright_green]"
             )
             sys.exit()
 
