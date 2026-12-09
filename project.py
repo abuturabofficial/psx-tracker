@@ -11,14 +11,31 @@ import argparse
 import difflib
 import csv
 import sys
+import os
 
 
 def csv_load_rows(filepath: str) -> Iterator[dict[str, str]]:
     # Load 'PSX_LISTINGS.CSV' file rows once, using generator function
-    with open(filepath) as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            yield row
+    try:
+        with open(filepath) as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                yield row
+    except FileNotFoundError:
+        print()
+        print(
+            "[red]:warning: PSX listings database is missing!\n\n[yellow]The CLI flags [bold underline]--fetch | --search-symbols | --show-listings | --show-info[/bold underline] will not be available[/yellow]\n\n[bright_green]:information:  Please see help section for relevant bypass (force) flags![/bright_green]"
+        )
+        sys.exit()
+
+
+def count_csv_rows(filepath: str) -> int:
+    # Count in the 'PSX_LISTINGS.CSV', number of rows
+    rows = csv_load_rows("data/psx_listings.csv")
+    count_rows = 0
+    for row in rows:
+        count_rows += 1
+    return count_rows
 
 
 def fetch_symbol(symbol: str) -> requests.Response:
@@ -68,6 +85,7 @@ def force_fetch_symbol(symbol: str):
 
 def save_html_file(symbol: str, response: requests.Response) -> None:
     # Save fetched data in an HTML file
+    os.makedirs("./data", exist_ok=True)
     html_file_path = f"data/{symbol}.html"
     with open(html_file_path, "w") as f:
         print()
@@ -233,7 +251,7 @@ def show_stock_info(symbol):
     except FileNotFoundError:
         print()
         print(
-            f"[red]:cross_mark: No data found for [bold underline]{normalize}[/bold underline] (Looked inside [bold underline]data/[/bold underline] folder for valid [bold underline]{normalize}.html[/bold underline] file)[/red]\n\n[yellow]:information:  Fetch it first with: (to retrieve stock information data for extraction)\n    [bold underline]python project.py --fetch {normalize}[/bold underline]"
+            f"[red]:cross_mark: No data found for [bold underline]{normalize}[/bold underline] (The [bold underline]data/[/bold underline] folder should contain valid [bold underline]{normalize}.html[/bold underline] data file)[/red]\n\n[bright_green]:information:  Fetch it first with: (to retrieve stock information data for extraction)\n    [bold underline]python project.py --fetch {normalize}[/bold underline]"
         )
         sys.exit()
 
@@ -253,7 +271,7 @@ def force_show_stock_info(symbol):
     except FileNotFoundError:
         print()
         print(
-            f"[red]:cross_mark: No data found for [bold underline]{normalize}[/bold underline] (Looked inside [bold underline]data/[/bold underline] folder for valid [bold underline]{normalize}.html[/bold underline] file)[/red]\n\n[yellow]:information:  Fetch it first with: (to retrieve stock information data for extraction)\n    [bold underline]python project.py --fetch {normalize}[/bold underline]"
+            f"[red]:cross_mark: No data found for [bold underline]{normalize}[/bold underline] (The [bold underline]data/[/bold underline] folder should contain valid [bold underline]{normalize}.html[/bold underline] data file)[/red]\n\n[bright_green]:information:  Fetch it first with: (to retrieve stock information data for extraction)\n    [bold underline]python project.py --force-fetch {normalize}[/bold underline]"
         )
         sys.exit()
 
@@ -320,98 +338,85 @@ def main():
         parser.print_help()
         sys.exit()
 
-    try:
-        """Count the 'PSX_LISTINGS.CSV', number of rows"""
-        rows = csv_load_rows("data/psx_listings.csv")
-        count_rows = 0
-        for row in rows:
-            count_rows += 1
-
-        """Print/Search PSX Listings: Only Run the logic if flag is given"""
-        if (
-            args.search_symbols is not None
-        ):  # Print all matched searched terms for ––search-symbols flag
-            matched = find_symbols(
-                q=args.search_symbols.lower().strip(), source="data/psx_listings.csv"
-            )
-            table = create_listings_table(
-                title=f'Pakistan Stock Exchange --- Search results for "{args.search_symbols}"',
-                caption=f' Showing "{len(matched)} of {count_rows}" matching entries',
-            )
+    """Print/Search PSX Listings: Only Run the logic if flag is given"""
+    if (
+        args.search_symbols is not None
+    ):  # Print all matched searched terms for ––search-symbols flag
+        count_rows = count_csv_rows(filepath="data/psx_listings")
+        matched = find_symbols(
+            q=args.search_symbols.lower().strip(), source="data/psx_listings.csv"
+        )
+        table = create_listings_table(
+            title=f'Pakistan Stock Exchange --- Search results for "{args.search_symbols}"',
+            caption=f' Showing "{len(matched)} of {count_rows}" matching entries',
+        )
+        i = 1
+        for m in matched:
+            table.add_row(str(i), m["symbol"], m["name"], m["sector"])
+            i += 1
+        console = Console()
+        console.print(table)
+        sys.exit()
+    if args.show_listings is not None:
+        is_flag_input_empty(args.show_listings)
+        count_rows = count_csv_rows(filepath="data/psx_listings")
+        table = create_listings_table(
+            title="Pakistan Stock Exchange --- Listings",
+            caption=f' showing "{args.show_listings.upper().strip()} of {count_rows}" entries',
+        )
+        if args.show_listings.lower().strip() == "all":  # show all listings
+            rows = csv_load_rows("data/psx_listings.csv")
             i = 1
-            for m in matched:
-                table.add_row(str(i), m["symbol"], m["name"], m["sector"])
+            for row in rows:
+                table.add_row(str(i), row["symbol"], row["name"], row["sector"])
                 i += 1
             console = Console()
             console.print(table)
             sys.exit()
-        if args.show_listings is not None:
-            is_flag_input_empty(args.show_listings)
-            table = create_listings_table(
-                title="Pakistan Stock Exchange --- Listings",
-                caption=f' showing "{args.show_listings.upper().strip()} of {count_rows}" entries',
-            )
-            if args.show_listings.lower().strip() == "all":  # show all listings
-                rows = csv_load_rows("data/psx_listings.csv")
-                i = 1
-                for row in rows:
-                    table.add_row(str(i), row["symbol"], row["name"], row["sector"])
-                    i += 1
-                console = Console()
-                console.print(table)
-                sys.exit()
-            if (
-                args.show_listings.strip().isnumeric()
-                and int(args.show_listings.strip()) > 0
-            ):  # show N listings
-                if int(args.show_listings) > count_rows:
-                    print()
-                    print(
-                        f"[yellow]:warning: You asked for {args.show_listings} listings, but only {count_rows} are available.[/yellow]\n\n[cyan]Use a number between 1 and {count_rows}.[/cyan]"
-                    )
-                    sys.exit()
-                rows = csv_load_rows("data/psx_listings.csv")
-                i = 0
-                for row in rows:
-                    if i == int(args.show_listings):
-                        break
-                    else:
-                        table.add_row(
-                            str(i + 1), row["symbol"], row["name"], row["sector"]
-                        )
-                    i += 1
-                console = Console()
-                console.print(table)
-                sys.exit()
-            else:
+        if (
+            args.show_listings.strip().isnumeric()
+            and int(args.show_listings.strip()) > 0
+        ):  # show N listings
+            if int(args.show_listings) > count_rows:
                 print()
                 print(
-                    f"[red]:warning: FLAG ERROR [bold underline]{args.show_listings}[/bold underline], only [bold]non-zero positive integers[/bold] are allowed![/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/yellow]"
+                    f"[yellow]:warning: You asked for {args.show_listings} listings, but only {count_rows} are available.[/yellow]\n\n[cyan]Use a number between 1 and {count_rows}.[/cyan]"
                 )
                 sys.exit()
-
-        """Fetch and Save SYMBOL data from PSX website"""
-        if args.fetch is not None:  # When ––fetch flag is given
-            symbol = args.fetch.strip().upper()
-            is_flag_input_empty(symbol)
-            is_symbol_valid(symbol=symbol, source="data/psx_listings.csv")
-            r = fetch_symbol(symbol)
-            save_html_file(symbol=symbol, response=r)
-        elif args.force_fetch is not None:  # When ––force-fetch flag is given
-            is_flag_input_empty(args.force_fetch)
-            symbol = args.force_fetch.strip().upper()
+            rows = csv_load_rows("data/psx_listings.csv")
+            i = 0
+            for row in rows:
+                if i == int(args.show_listings):
+                    break
+                else:
+                    table.add_row(str(i + 1), row["symbol"], row["name"], row["sector"])
+                i += 1
+            console = Console()
+            console.print(table)
+            sys.exit()
+        else:
             print()
             print(
-                f"[orange_red1]:warning: Bypassing symbol [bold underline]{symbol}[/bold underline] validation and error checkings!!![/orange_red1]\n\n[bold dark_red]:cross_mark: Not recommended for general use, as it might corrupt extracted data. The program might not behave as intended![/bold dark_red]"
+                f"[red]:warning: FLAG ERROR [bold underline]{args.show_listings}[/bold underline], only [bold]non-zero positive integers[/bold] are allowed![/red]\n\n[yellow]Please use [bold underline]python project.py --help[/bold underline] flag for more supported options[/yellow]"
             )
-            r = force_fetch_symbol(symbol)
-            save_html_file(symbol=symbol, response=r)
             sys.exit()
-    except FileNotFoundError:
+
+    """Fetch and Save SYMBOL data from PSX website"""
+    if args.fetch is not None:  # When ––fetch flag is given
+        symbol = args.fetch.strip().upper()
+        is_flag_input_empty(symbol)
+        is_symbol_valid(symbol=symbol, source="data/psx_listings.csv")
+        r = fetch_symbol(symbol)
+        save_html_file(symbol=symbol, response=r)
+    elif args.force_fetch is not None:  # When ––force-fetch flag is given
+        is_flag_input_empty(args.force_fetch)
+        symbol = args.force_fetch.strip().upper()
         print()
         print(
-            "[red]:warning: PSX listings database is missing, please use [bold underline]--force-fetch SYMBOL[/bold underline] flag to extract data without validation!\n\n[yellow]The CLI flags [bold underline]--fetch | --search-symbols | --show-listings[/bold underline] will not be available[/yellow]"
+            f"[orange_red1]:warning: Bypassing symbol [bold underline]{symbol}[/bold underline] validation and error checkings!!![/orange_red1]\n\n[bold dark_red]:cross_mark: Not recommended for general use, as it might corrupt extracted data. The program might not behave as intended![/bold dark_red]"
         )
+        r = force_fetch_symbol(symbol)
+        save_html_file(symbol=symbol, response=r)
         sys.exit()
 
     """Extract and Show Stock Info using BeautifulSoup"""
