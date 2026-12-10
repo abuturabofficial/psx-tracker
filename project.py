@@ -83,10 +83,10 @@ def force_fetch_symbol(symbol: str):
         sys.exit()
 
 
-def save_html_file(symbol: str, response: requests.Response) -> None:
+def save_html_file(filepath: str, symbol: str, response: requests.Response) -> None:
     # Save fetched data in an HTML file
-    os.makedirs("./data", exist_ok=True)
-    html_file_path = f"data/{symbol}.html"
+    os.makedirs(filepath, exist_ok=True)
+    html_file_path = f"{filepath}{symbol}.html"
     with open(html_file_path, "w") as f:
         print()
         print(
@@ -407,7 +407,7 @@ def main():
         is_flag_input_empty(symbol)
         is_symbol_valid(symbol=symbol, source="data/psx_listings.csv")
         r = fetch_symbol(symbol)
-        save_html_file(symbol=symbol, response=r)
+        save_html_file(filepath="./data/", symbol=symbol, response=r)
     elif args.force_fetch is not None:  # When ––force-fetch flag is given
         is_flag_input_empty(args.force_fetch)
         symbol = args.force_fetch.strip().upper()
@@ -416,7 +416,7 @@ def main():
             f"[orange_red1]:warning: Bypassing symbol [bold underline]{symbol}[/bold underline] validation and error checkings!!![/orange_red1]\n\n[bold dark_red]:cross_mark: Not recommended for general use, as it might corrupt extracted data. The program might not behave as intended![/bold dark_red]"
         )
         r = force_fetch_symbol(symbol)
-        save_html_file(symbol=symbol, response=r)
+        save_html_file(filepath="./data/", symbol=symbol, response=r)
         sys.exit()
 
     """Extract and Show Stock Info using BeautifulSoup"""
