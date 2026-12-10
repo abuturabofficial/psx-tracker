@@ -429,12 +429,17 @@ def main():
         args.show_info = args.force_show_info  # To print validated HTML info
 
     if args.show_info is not None:
+        if (
+            args.force_show_info is None
+        ):  # Only performing symbol validation if '––force-show-info' flag is not given
+
+            is_symbol_valid(symbol=args.show_info, source="data/psx_listings.csv")
         html = show_stock_info(args.show_info)
         soup = BeautifulSoup(html, "html.parser")
         if (
             args.force_show_info is None
-        ):  # Only performing symbol validation if '––force-show-info' flag is not given
-            is_symbol_valid(symbol=args.show_info, source="data/psx_listings.csv")
+        ):  # Only performing HTML validation if '––force-show-info' flag is not given
+            print("Break:", "After show info")
             validate_html_file(symbol=args.show_info, soup=soup)
 
         quote_date = get_parent_tag_text(
