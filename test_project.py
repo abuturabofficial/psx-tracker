@@ -1,12 +1,22 @@
+from bs4 import BeautifulSoup
 import pytest
+from rich.table import Table
+import argparse
 from project import (
     load_csv_rows,
+    count_csv_rows,
     find_symbols,
     is_flag_input_empty,
     is_symbol_valid,
     create_listings_table,
+    create_stock_overview_table,
+    create_bidding_info_table,
+    command_parser,
+    save_html_file,
+    validate_html_file,
+    get_parent_tag_text,
+    get_sibling_tag_text,
 )
-from rich.table import Table
 
 
 @pytest.fixture
@@ -15,6 +25,48 @@ def sample_csv(tmp_path):
     path = tmp_path / "sample.csv"
     path.write_text(CSV_SAMPLE_CONTENT, encoding="utf-8")
     return path
+
+
+@pytest.fixture
+def sample_html(tmp_path):
+    HTML_SAMPLE_CONTENT = """
+                    <div class="quote__price">
+                    <div class="quote__close">Rs.549.00</div>
+                    <div class="quote__change change__text--neg">
+                        <div class="change__direction"><i class="icon-down-dir"></i> </div>
+                        <div class="change__value">-2.67</div>
+                        <div class="change__percent">  (-0.48%)</div>
+                        </div>
+                    </div>
+                  <div class="quote__date">^ As of Fri, Nov 27, 2026 12:01 PM</div>
+                  <div class="stats stats--noborder">
+                    <div class="stats_item">
+                      <div class="stats_label">Open</div>
+                      <div class="stats_value">551.00</div>
+                    </div>
+                    <div class="stats_item">
+                      <div class="stats_label">High</div>
+                      <div class="stats_value">552.70</div>
+                    </div>
+                    <div class="stats_item">
+                      <div class="stats_label">Low</div>
+                      <div class="stats_value">548.90</div>
+                    </div>
+                    <div class="stats_item">
+                      <div class="stats_label">Volume</div>
+                      <div class="stats_value">146,937</div>
+                    </div>
+                  </div>
+                    <div>
+                    <h2 style="text-align:center; margin: 2em auto;">404 Not Found</h2>
+                    </div>
+                        """
+    path = tmp_path / "sample.html"
+    path.write_text(HTML_SAMPLE_CONTENT, encoding="utf-8")
+    with open(path, "r") as f:
+        html = f.read()
+    sample_soup = BeautifulSoup(html, "html.parser")
+    return sample_soup
 
 
 def test_load_csv_rows(sample_csv):
@@ -30,6 +82,10 @@ def test_load_csv_rows(sample_csv):
         "name": "Al-Abbas Sugar Mills Limited",
         "sector": "SUGAR & ALLIED INDUSTRIES",
     }
+
+
+def test_count_csv_rows(sample_csv):
+    assert count_csv_rows(sample_csv) == 2
 
 
 def test_invalid_file_load_csv_rows():
@@ -80,3 +136,72 @@ def test_create_listings_table():
     )  # Returns `True` if table is part of the Table object
     assert table.title == "Unit Test"
     assert table.caption == "Using pytest"
+
+
+def test_create_stock_overiew_table():
+    table = create_stock_overview_table(
+        title="Testing stock overview table",
+        caption="Using pytest",
+        first="one",
+        second="two",
+        third="three",
+        fourth="four",
+    )
+    assert isinstance(
+        table, Table
+    )  # Returns `True` if table is part of the Table object
+    assert table.title == "[bold]Testing stock overview table[/bold]"
+    assert table.caption == "Using pytest"
+
+
+def test_create_bidding_info_table():
+    table = create_bidding_info_table(
+        title="Testing bidding info table",
+        caption="Using pytest",
+    )
+    assert isinstance(
+        table, Table
+    )  # Returns `True` if table is part of the Table object
+    assert table.title == "[bold]Testing bidding info table[/bold]"
+    assert table.caption == "Using pytest"
+
+
+def test_command_parser():
+    parser = command_parser()
+
+    args = parser.parse_args(["-sl", "5"])
+    assert args.show_listings == "5"
+
+    args = parser.parse_args(["-f", "HBL"])
+    assert args.fetch == "HBL"
+
+    args = parser.parse_args(["-i", "MEBL"])
+    assert args.show_info == "MEBL"
+
+
+def test_save_html_file(
+    sample_html, tmp_path
+):  # Will only add text (no HTML tags) because SAMPLE_HTML is not an actual requests.Response
+    assert (
+        save_html_file(filepath=tmp_path, symbol="SAMPLE", response=sample_html) == None
+    )
+
+
+def test_validate_html_file(sample_html):
+    with pytest.raises(
+        SystemExit
+    ):  # It will Exit with invalid data MSG, due to h2 heading (404 Not Found), which is return when invalid SYMBOL data is fetched
+        validate_html_file(symbol="SAMPLE", soup=sample_html)
+
+
+def test_get_parent_tag_text(sample_html):
+    assert get_parent_tag_text(soup=sample_html, tag="quote__close") == "Rs.549.00"
+    assert (
+        get_parent_tag_text(soup=sample_html, tag="quote__date")
+        == "^ As of Fri, Nov 27, 2026 12:01 PM"
+    )
+
+
+def test_get_sibling_tag_text(sample_html):
+    assert get_sibling_tag_text(soup=sample_html, string="Open") == "551.00"
+    assert get_sibling_tag_text(soup=sample_html, string="Low") == "548.90"
