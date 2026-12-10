@@ -1,6 +1,6 @@
 import pytest
 from project import (
-    csv_load_rows,
+    load_csv_rows,
     find_symbols,
     is_flag_input_empty,
     is_symbol_valid,
@@ -17,8 +17,8 @@ def sample_csv(tmp_path):
     return path
 
 
-def test_csv_load_rows(sample_csv):
-    csv_list = [row for row in csv_load_rows(sample_csv)]
+def test_load_csv_rows(sample_csv):
+    csv_list = [row for row in load_csv_rows(sample_csv)]
     assert len(csv_list) == 2
     assert csv_list[0] == {
         "symbol": "786",
@@ -32,9 +32,9 @@ def test_csv_load_rows(sample_csv):
     }
 
 
-def test_invalid_file_csv_load_rows():
-    with pytest.raises(FileNotFoundError):
-        csv_list = [row for row in csv_load_rows("data/not_sample.csv")]
+def test_invalid_file_load_csv_rows():
+    with pytest.raises(SystemExit):
+        csv_list = [row for row in load_csv_rows("data/not_sample.csv")]
 
 
 def test_find_symbols(sample_csv):
