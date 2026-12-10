@@ -31,7 +31,7 @@ def load_csv_rows(filepath: str) -> Iterator[dict[str, str]]:
 
 def count_csv_rows(filepath: str) -> int:
     # Count in the 'PSX_LISTINGS.CSV', number of rows
-    rows = load_csv_rows("data/psx_listings.csv")
+    rows = load_csv_rows(filepath)
     count_rows = 0
     for row in rows:
         count_rows += 1
@@ -342,7 +342,7 @@ def main():
     if (
         args.search_symbols is not None
     ):  # Print all matched searched terms for ––search-symbols flag
-        count_rows = count_csv_rows(filepath="data/psx_listings")
+        count_rows = count_csv_rows(filepath="data/psx_listings.csv")
         matched = find_symbols(
             q=args.search_symbols.lower().strip(), source="data/psx_listings.csv"
         )
@@ -359,7 +359,7 @@ def main():
         sys.exit()
     if args.show_listings is not None:
         is_flag_input_empty(args.show_listings)
-        count_rows = count_csv_rows(filepath="data/psx_listings")
+        count_rows = count_csv_rows(filepath="data/psx_listings.csv")
         table = create_listings_table(
             title="Pakistan Stock Exchange --- Listings",
             caption=f' showing "{args.show_listings.upper().strip()} of {count_rows}" entries',
@@ -439,7 +439,6 @@ def main():
         if (
             args.force_show_info is None
         ):  # Only performing HTML validation if '––force-show-info' flag is not given
-            print("Break:", "After show info")
             validate_html_file(symbol=args.show_info, soup=soup)
 
         quote_date = get_parent_tag_text(
