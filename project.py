@@ -41,11 +41,18 @@ def count_csv_rows(filepath: str) -> int:
 def fetch_symbol(symbol: str) -> requests.Response:
     # Fetch given symbol data from PSX website after validation check
     try:
-        print()
-        print(
-            f"[dim cyan]:hourglass_flowing_sand: Please hold on, fetching stock information for [bold underline]{symbol}[/bold underline] from PSX..."
-        )
-        url = f"https://dps.psx.com.pk/company/{symbol}"
+        if symbol == "TOP":
+            print()
+            print(
+                f"[dim cyan]:hourglass_flowing_sand: Please hold on, fetching [bold]Top PSX Market Indices[/bold] summary from PSX Data Portal..."
+            )
+            url = f"https://dps.psx.com.pk"
+        else:
+            print()
+            print(
+                f"[dim cyan]:hourglass_flowing_sand: Please hold on, fetching stock information for [bold underline]{symbol}[/bold underline] from PSX Data Portal..."
+            )
+            url = f"https://dps.psx.com.pk/company/{symbol}"
         session = requests.session()
         headers = {
             "UserAgent": UserAgent().random,
@@ -188,14 +195,14 @@ def command_parser():
     parser.add_argument(
         "-f",
         "--fetch",
-        metavar="<symbol>",
-        help="fetch symbol (MEBL, HBL, PTC etc.) data from PSX website, validates the symbol, and doesn't run if symbol isn't in the database",
+        metavar="<symbol> | <top>",
+        help="fetch symbol (MEBL, HBL, PTC etc.) data from PSX Data Portal, validates the symbol, and doesn't run if symbol isn't in the database. The <top> fetches PSX top indices market summary",
     )
     parser.add_argument(
         "-ff",
         "--force-fetch",
         metavar="<symbol>",
-        help="force fetch symbol data from PSX website, without performing any validation. Helpful if the program doesn't have the updated PSX listings, and you want to bypass the failing validation checks",
+        help="force fetch symbol data from PSX Data Portal, without performing any validation. Helpful if the program doesn't have the updated PSX listings, and you want to bypass the failing validation checks",
     )
     parser.add_argument(
         "-s",
@@ -206,14 +213,20 @@ def command_parser():
     parser.add_argument(
         "-sl",
         "--show-listings",
-        metavar="N | all",
+        metavar="<N> | <all>",
         help="print N number/all of the listed companies in the Pakistan Stock Exchange. N only accepts natural numbers(e.g., 1,2,3...)",
+    )
+    parser.add_argument(
+        "-o",
+        "--market-overview",
+        metavar="<kse100>",
+        help="prints market summary for given index name (currently only supported one)",
     )
     parser.add_argument(
         "-i",
         "--show-info",
         metavar="<symobl>",
-        help="print stock info for SYMBOL",
+        help="<symbol> print stock info for given SYMBOL",
     )
     parser.add_argument(
         "-fi",
@@ -402,6 +415,16 @@ def main():
             sys.exit()
 
     """Fetch and Save SYMBOL data from PSX website"""
+
+    if args.fetch is not None:  # When ––fetch KSE100 is given
+        # Fetch top PSX market indices data
+        if args.fetch.strip().upper() == "TOP":
+            # Remove white spaces, uppercase it. Remove any "-" or "_" character
+            normalize = args.fetch.strip().upper()
+            r = fetch_symbol(symbol=normalize)
+            save_html_file(filepath="./data/", symbol="TOP-INDICES", response=r)
+            sys.exit()
+
     if args.fetch is not None:  # When ––fetch flag is given
         symbol = args.fetch.strip().upper()
         is_flag_input_empty(symbol)
@@ -420,6 +443,28 @@ def main():
         sys.exit()
 
     """Extract and Show Stock Info using BeautifulSoup"""
+
+    # Extract top PSX market indices data
+    if args.market_overview is not None:
+        is_flag_input_empty(args.market_overview)
+        # Remove white spaces, uppercase it. Remove any "-" or "_" character
+        normalize = (
+            args.market_overview.strip()
+            .upper()
+            .translate(args.market_overview.maketrans("", "", "-_"))
+        )
+        if normalize in ("KSE100"):
+            html = show_stock_info(symbol="TOP-INDICES")
+            soup = BeautifulSoup(html, "html.parser")
+            label = soup.find(
+                "div",
+                class_="tabs__panel marketIndices__details",
+                attrs={"data-name": "KSE100"},
+            )
+            # TODO: Filter out the useful values
+            if label is not None:
+                print(label)
+                print(label.h1.get_text)
 
     # Bypass validation for printing stock information using '––force-show-info' flag
     if args.force_show_info is not None:
