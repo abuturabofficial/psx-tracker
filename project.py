@@ -1,3 +1,4 @@
+from io import StringIO
 from typing import Iterator
 import requests
 from bs4 import BeautifulSoup
@@ -140,9 +141,14 @@ def is_symbol_valid(symbol: str, source: str) -> None:
     rows = load_csv_rows(source)
     validation_list = [row["symbol"] for row in rows]
     if normalize not in validation_list:
+        # Get close matches for wrongly typed symbol name
+        matches = difflib.get_close_matches(normalize, validation_list, cutoff=0.55)
+        matches = " or ".join(match for match in matches)
+        if not matches:
+            matches = "__"
         print()
         print(
-            f"[red]:cross_mark: Validation failed! Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock listings.[/red][yellow]\n\n[bright_green]:information:  Please use [bold underline]python project.py --show-listings 10[/bold underline] to list down first 10 valid PSX listed companies.[/bright_green]"
+            f"[red]:cross_mark: Validation failed! Invalid symbol input [bold underline]{symbol}[/bold underline] for PSX Stock listings.[/red][yellow]\n\n[bright_green]:information:  Did you mean [bold underline]{matches}[/bold underline]?[/bright_green]\n\n[pale_green3]:information:  Please use [bold underline]python project.py --show-listings 10[/bold underline] to list down first 10 valid PSX listed companies.[/pale_green3]"
         )
         sys.exit()
     else:
@@ -190,13 +196,13 @@ def command_parser():
     # Flags to print PSX listings from CSV
     parser = argparse.ArgumentParser(
         prog="PSX Tracker",
-        description="PSX Tracker is a CLI program to fetch latest ticker information about stock listings of Pakistan Stock Exchange",
+        description="PSX Tracker is a CLI program to fetch and show latest ticker information about stock listings, summary of top market indices of Pakistan Stock Exchange",
     )
     parser.add_argument(
         "-f",
         "--fetch",
         metavar="<symbol> | <top>",
-        help="fetch symbol (MEBL, HBL, PTC etc.) data from PSX Data Portal, validates the symbol, and doesn't run if symbol isn't in the database. The <top> fetches PSX top indices market summary",
+        help="fetch symbol (MEBL, HBL, PTC etc.) data from PSX Data Portal, validates the symbol, and doesn't run if symbol isn't in the database. The <top> fetches PSX TOP INDICES market summary",
     )
     parser.add_argument(
         "-ff",
@@ -219,8 +225,8 @@ def command_parser():
     parser.add_argument(
         "-o",
         "--market-overview",
-        metavar="<kse100>",
-        help="prints market summary for given index name (currently only supported one)",
+        metavar="<kse100> | <kmi30>",
+        help="prints market summary for given index name (All top PSX market indices are supported)",
     )
     parser.add_argument(
         "-i",
@@ -321,24 +327,81 @@ def create_bidding_info_table(title, caption, **cols):
     return table
 
 
-def get_parent_tag_text(soup, tag):
-    # Get text string for parent tag
-    label = soup.find("div", class_=tag)
-    if label is None:
-        raise LookupError()
+def validate_top_indices(name):
+    top_market_indices = (
+        "KSE100",
+        "KSE100PR",
+        "ALLSHR",
+        "KSE30",
+        "KMI30",
+        "BKTI",
+        "OGTI",
+        "KMIALLSHR",
+        "PSXDIV20",
+        "UPP9",
+        "NITPGI",
+        "NBPPGI",
+        "MZNPI",
+        "JSMFI",
+        "ACI",
+        "JSGBKTI",
+        "HBLTTI",
+        "MII30",
+    )
+    if name in top_market_indices:
+        return name
     else:
-        return label.get_text(strip=True)
+        # Get close matches for wrongly typed index name
+        matches = difflib.get_close_matches(name, top_market_indices, cutoff=0.5)
+        matches = " or ".join(match for match in matches)
+        if not matches:
+            matches = "__"
+        print()
+        print(
+            f"[red]:cross_mark: Unknown index [bold underline]{name}[/bold underline]. Please type a correct PSX index name![/red]\n\n[bright_green]:information:  Did you mean [bold underline]{matches}[/bold underline]?[/bright_green]"
+        )
+        sys.exit()
 
 
-def get_sibling_tag_text(soup, string):
+def get_element_text(soup, tag_name, class_name):
+    # Get text string for div class text
+    element = soup.find(f"{tag_name}", class_=class_name)
+    if element is None:
+        raise LookupError()
+    return element.get_text(strip=True)
+
+
+def get_stats_value(soup, label):
     # Get text string for sibling tag
-    label = soup.find("div", class_="stats")
-    if label is None:
-        raise LookupError()
+    stats_block = soup.find("div", class_="stats")
+    if stats_block is not None:
+        stats_item = stats_block.find_next(class_="stats_label", string=label)
     else:
-        stats_item = label.find_next(class_="stats_label", string=string)
+        raise LookupError()
+    if stats_item is not None:
         stats_value = stats_item.find_next_sibling("div", class_="stats_value")
+    else:
+        raise LookupError()
+    if stats_value is not None:
         return stats_value.get_text(strip=True)
+    else:
+        raise LookupError()
+
+
+def get_labeled_value(soup, tag_name, label, container_class, label_class):
+    container = soup.find(tag_name, class_=container_class)
+    if container is not None:
+        label_element = container.find(tag_name, class_=label_class, string=label)
+    else:
+        raise LookupError()
+    if label_element is not None:
+        value_element = label_element.find_next_sibling(tag_name)
+    else:
+        raise LookupError()
+    if value_element is not None:
+        return value_element.get_text(strip=True)
+    else:
+        raise LookupError()
 
 
 def main():
@@ -416,7 +479,7 @@ def main():
 
     """Fetch and Save SYMBOL data from PSX website"""
 
-    if args.fetch is not None:  # When ––fetch KSE100 is given
+    if args.fetch is not None:  # When ––fetch <TOP> is given
         # Fetch top PSX market indices data
         if args.fetch.strip().upper() == "TOP":
             # Remove white spaces, uppercase it. Remove any "-" or "_" character
@@ -442,7 +505,7 @@ def main():
         save_html_file(filepath="./data/", symbol=symbol, response=r)
         sys.exit()
 
-    """Extract and Show Stock Info using BeautifulSoup"""
+    """Extract and Show TOP MARKET INDICES summary using BeautifulSoup"""
 
     # Extract top PSX market indices data
     if args.market_overview is not None:
@@ -453,18 +516,64 @@ def main():
             .upper()
             .translate(args.market_overview.maketrans("", "", "-_"))
         )
-        if normalize in ("KSE100"):
-            html = show_stock_info(symbol="TOP-INDICES")
-            soup = BeautifulSoup(html, "html.parser")
-            label = soup.find(
-                "div",
-                class_="tabs__panel marketIndices__details",
-                attrs={"data-name": "KSE100"},
+
+        # Fetch and show SUMMARY of TOP MARKET INDICES
+        validate_top_indices(name=normalize)
+        html = show_stock_info(symbol="TOP-INDICES")
+        soup = BeautifulSoup(html, "html.parser")
+        label = soup.find(
+            "div",
+            class_="tabs__panel marketIndices__details",
+            attrs={"data-name": f"{normalize}"},
+        )
+        # TODO: Filter out the useful values
+        session_state = get_labeled_value(
+            soup=soup,
+            tag_name="div",
+            label="State",
+            container_class="markets__item__stat",
+            label_class="markets__item__stat__label",
+        )
+        print("Session:", session_state)
+        if label is not None:
+            print("Index Name:", normalize)
+            index_price = (
+                label.find("h1", class_="marketIndices__price")
+                .contents[0]
+                .get_text(strip=True)
             )
-            # TODO: Filter out the useful values
-            if label is not None:
-                print(label)
-                print(label.h1.get_text)
+            print("Index Price:", index_price)
+            index_change = get_element_text(
+                soup=label, tag_name="span", class_name="marketIndices__change"
+            )
+            print("Index Price Change:", index_change)
+            index_date = get_element_text(
+                soup=label, tag_name="div", class_name="marketIndices__date"
+            )
+            index_date = index_date.translate(
+                index_date.maketrans("", "", "Asof")
+            ).strip()
+            print("Index Date:", index_date)
+            index_high = get_stats_value(soup=label, label="High")
+            print("High:", index_high)
+            index_low = get_stats_value(soup=label, label="Low")
+            print("Low:", index_low)
+            index_volume = get_stats_value(soup=label, label="Volume")
+            print("Volume:", index_volume)
+            one_year_change = get_stats_value(soup=label, label="1-Year Change")
+            print("1-Year Change:", one_year_change)
+            ytd_change = get_stats_value(soup=label, label="YTD Change")
+            print("YTD Change:", ytd_change)
+            previous_close = get_stats_value(soup=label, label="Previous Close")
+            print("Previous Close:", previous_close)
+            day_range = get_stats_value(soup=label, label="DAY RANGE")
+            print("DAY RANGE:", day_range)
+            week_52_range = get_stats_value(soup=label, label="52-WEEK RANGE")
+            print("52-WEEK RANGE:", week_52_range)
+            # market_state = soup.find("div", class_="markets__item__stat__label")
+            # market_state = market_state.find_next("div").get_text(strip=True)
+
+    """Extract and Show Stock SYMBOL Info using BeautifulSoup"""
 
     # Bypass validation for printing stock information using '––force-show-info' flag
     if args.force_show_info is not None:
@@ -486,18 +595,16 @@ def main():
         ):  # Only performing HTML validation if '––force-show-info' flag is not given
             validate_html_file(symbol=args.show_info, soup=soup)
 
-        quote_date = get_parent_tag_text(
-            soup=soup, tag="quote__date"
+        quote_date = get_element_text(
+            soup=soup, tag_name="div", class_name="quote__date"
         )  # Get SYMBOL data retrieval time
         _, retrieval_time = quote_date.split("^ As of")
 
         # SYMBOL Overview
-        open_price = get_sibling_tag_text(soup=soup, string="Open")  # Open price
-        high_price = get_sibling_tag_text(soup=soup, string="High")  # High price
-        low_price = get_sibling_tag_text(soup=soup, string="Low")  # Low price
-        total_volume = get_sibling_tag_text(
-            soup=soup, string="Volume"
-        )  # Total symbol Volume
+        open_price = get_stats_value(soup=soup, label="Open")  # Open price
+        high_price = get_stats_value(soup=soup, label="High")  # High price
+        low_price = get_stats_value(soup=soup, label="Low")  # Low price
+        total_volume = get_stats_value(soup=soup, label="Volume")  # Total symbol Volume
 
         # Create stock overview info table
         if soup.title is not None:  # Get title
@@ -518,13 +625,15 @@ def main():
             console.print(table)
 
         # Bidding information
-        current_price = get_parent_tag_text(
-            soup=soup, tag="quote__close"
+        current_price = get_element_text(
+            soup=soup, tag_name="div", class_name="quote__close"
         )  # Get the current price
-        change_value = get_parent_tag_text(
-            soup=soup, tag="change__value"
+        change_value = get_element_text(
+            soup=soup, tag_name="div", class_name="change__value"
         )  # Get the change value/percent of a current price change percent
-        change_percent = get_parent_tag_text(soup=soup, tag="change__percent")
+        change_percent = get_element_text(
+            soup=soup, tag_name="div", class_name="change__percent"
+        )
         if "-" in change_value:
             change_value = "▼" + change_value
             change_price = Text(current_price)
@@ -534,10 +643,10 @@ def main():
             change_price = Text(current_price)
             change_price.append(f" {change_value}{change_percent}", style="green")
 
-        last_day_closing_price = get_sibling_tag_text(
-            soup=soup, string="LDCP"
+        last_day_closing_price = get_stats_value(
+            soup=soup, label="LDCP"
         )  # Get last day closing price
-        ask_price = get_sibling_tag_text(soup=soup, string="Ask Price")  # Get ask Price
+        ask_price = get_stats_value(soup=soup, label="Ask Price")  # Get ask Price
         if "0.00" in ask_price:
             ask_price = Text("Market Closed", style="bright_yellow")
 

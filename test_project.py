@@ -14,8 +14,8 @@ from project import (
     command_parser,
     save_html_file,
     validate_html_file,
-    get_parent_tag_text,
-    get_sibling_tag_text,
+    get_element_text,
+    get_stats_value,
 )
 
 
@@ -194,14 +194,17 @@ def test_validate_html_file(sample_html):
         validate_html_file(symbol="SAMPLE", soup=sample_html)
 
 
-def test_get_parent_tag_text(sample_html):
-    assert get_parent_tag_text(soup=sample_html, tag="quote__close") == "Rs.549.00"
+def test_get_element_text(sample_html):
     assert (
-        get_parent_tag_text(soup=sample_html, tag="quote__date")
+        get_element_text(soup=sample_html, tag_name="div", class_name="quote__close")
+        == "Rs.549.00"
+    )
+    assert (
+        get_element_text(soup=sample_html, tag_name="div", class_name="quote__date")
         == "^ As of Fri, Nov 27, 2026 12:01 PM"
     )
 
 
-def test_get_sibling_tag_text(sample_html):
-    assert get_sibling_tag_text(soup=sample_html, string="Open") == "551.00"
-    assert get_sibling_tag_text(soup=sample_html, string="Low") == "548.90"
+def test_get_stats_value(sample_html):
+    assert get_stats_value(soup=sample_html, label="Open") == "551.00"
+    assert get_stats_value(soup=sample_html, label="Low") == "548.90"
