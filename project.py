@@ -363,21 +363,23 @@ def validate_top_indices(name):
 
 
 def get_sibling_text(
-    container: Tag | BeautifulSoup,
+    container: Tag,
     label: str,
-    default_tag="div",
-    default_class="stats_label",
+    tag_name="div",
+    class_name="stats_label",
 ) -> str:
-    # Get sibling text inside the given container, which only contains label once
-    label_block = container.find(default_tag, class_=default_class, string=label)
-    if label_block is not None:
-        match = label_block.find_next_sibling()
+    """
+    Get the sibling tag's text inside the given container, which only contains the label once
+    """
+    label_tag = container.find(tag_name, class_=class_name, string=label)
+    if label_tag is None:
+        raise LookupError(f"Error finding the {label}")
     else:
-        raise LookupError(f"Error finding the element {label_block}")
-    if match is not None:
-        return match.get_text(strip=True)
+        value_tag = label_tag.find_next_sibling()
+    if value_tag is None:
+        raise LookupError(f"Couldn't extract text from the given {label}'s value tag")
     else:
-        raise LookupError(f"Error finding the match {match}")
+        return value_tag.get_text(strip=True)
 
 
 def get_element_text(soup, tag_name, class_name):
