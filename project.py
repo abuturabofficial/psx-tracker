@@ -1,7 +1,6 @@
-from io import StringIO
 from typing import Iterator
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from fake_useragent import UserAgent
 from rich.console import Console
 from rich.table import Table
@@ -363,6 +362,24 @@ def validate_top_indices(name):
         sys.exit()
 
 
+def get_sibling_text(
+    container: Tag | BeautifulSoup,
+    label: str,
+    default_tag="div",
+    default_class="stats_label",
+) -> str:
+    # Get sibling text inside the given container, which only contains label once
+    label_block = container.find(default_tag, class_=default_class, string=label)
+    if label_block is not None:
+        match = label_block.find_next_sibling()
+    else:
+        raise LookupError(f"Error finding the element {label_block}")
+    if match is not None:
+        return match.get_text(strip=True)
+    else:
+        raise LookupError(f"Error finding the match {match}")
+
+
 def get_element_text(soup, tag_name, class_name):
     # Get text string for div class text
     element = soup.find(f"{tag_name}", class_=class_name)
@@ -554,21 +571,27 @@ def main():
                 index_date.maketrans("", "", "Asof")
             ).strip()
             print("Index Date:", index_date)
-            index_high = get_stats_value(soup=index_block, label="High")
+            index_high = get_sibling_text(container=index_block, label="High")
             print("High:", index_high)
-            index_low = get_stats_value(soup=index_block, label="Low")
+            index_low = get_sibling_text(container=index_block, label="Low")
             print("Low:", index_low)
-            index_volume = get_stats_value(soup=index_block, label="Volume")
+            index_volume = get_sibling_text(container=index_block, label="Volume")
             print("Volume:", index_volume)
-            one_year_change = get_stats_value(soup=index_block, label="1-Year Change")
+            one_year_change = get_sibling_text(
+                container=index_block, label="1-Year Change"
+            )
             print("1-Year Change:", one_year_change)
-            ytd_change = get_stats_value(soup=index_block, label="YTD Change")
+            ytd_change = get_sibling_text(container=index_block, label="YTD Change")
             print("YTD Change:", ytd_change)
-            previous_close = get_stats_value(soup=index_block, label="Previous Close")
+            previous_close = get_sibling_text(
+                container=index_block, label="Previous Close"
+            )
             print("Previous Close:", previous_close)
-            day_range = get_stats_value(soup=index_block, label="DAY RANGE")
+            day_range = get_sibling_text(container=index_block, label="DAY RANGE")
             print("DAY RANGE:", day_range)
-            week_52_range = get_stats_value(soup=index_block, label="52-WEEK RANGE")
+            week_52_range = get_sibling_text(
+                container=index_block, label="52-WEEK RANGE"
+            )
             print("52-WEEK RANGE:", week_52_range)
             sys.exit()
 
