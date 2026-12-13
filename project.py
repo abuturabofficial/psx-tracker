@@ -521,7 +521,7 @@ def main():
         validate_top_indices(name=normalize)
         html = show_stock_info(symbol="TOP-INDICES")
         soup = BeautifulSoup(html, "html.parser")
-        indices_block = soup.find(
+        index_block = soup.find(
             "div",
             class_="tabs__panel marketIndices__details",
             attrs={"data-name": f"{normalize}"},
@@ -535,40 +535,40 @@ def main():
             label_class="markets__item__stat__label",
         )
         print("Session:", session_state)
-        if indices_block is not None:
+        if index_block is not None:
             print("Index Name:", normalize)
             index_price = (
-                indices_block.find("h1", class_="marketIndices__price")
+                index_block.find("h1", class_="marketIndices__price")
                 .contents[0]
                 .get_text(strip=True)
             )
             print("Index Price:", index_price)
             index_change = get_element_text(
-                soup=indices_block, tag_name="span", class_name="marketIndices__change"
+                soup=index_block, tag_name="span", class_name="marketIndices__change"
             )
             print("Index Price Change:", index_change)
             index_date = get_element_text(
-                soup=indices_block, tag_name="div", class_name="marketIndices__date"
+                soup=index_block, tag_name="div", class_name="marketIndices__date"
             )
             index_date = index_date.translate(
                 index_date.maketrans("", "", "Asof")
             ).strip()
             print("Index Date:", index_date)
-            index_high = get_stats_value(soup=indices_block, label="High")
+            index_high = get_stats_value(soup=index_block, label="High")
             print("High:", index_high)
-            index_low = get_stats_value(soup=indices_block, label="Low")
+            index_low = get_stats_value(soup=index_block, label="Low")
             print("Low:", index_low)
-            index_volume = get_stats_value(soup=indices_block, label="Volume")
+            index_volume = get_stats_value(soup=index_block, label="Volume")
             print("Volume:", index_volume)
-            one_year_change = get_stats_value(soup=indices_block, label="1-Year Change")
+            one_year_change = get_stats_value(soup=index_block, label="1-Year Change")
             print("1-Year Change:", one_year_change)
-            ytd_change = get_stats_value(soup=indices_block, label="YTD Change")
+            ytd_change = get_stats_value(soup=index_block, label="YTD Change")
             print("YTD Change:", ytd_change)
-            previous_close = get_stats_value(soup=indices_block, label="Previous Close")
+            previous_close = get_stats_value(soup=index_block, label="Previous Close")
             print("Previous Close:", previous_close)
-            day_range = get_stats_value(soup=indices_block, label="DAY RANGE")
+            day_range = get_stats_value(soup=index_block, label="DAY RANGE")
             print("DAY RANGE:", day_range)
-            week_52_range = get_stats_value(soup=indices_block, label="52-WEEK RANGE")
+            week_52_range = get_stats_value(soup=index_block, label="52-WEEK RANGE")
             print("52-WEEK RANGE:", week_52_range)
             sys.exit()
 
