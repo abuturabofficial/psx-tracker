@@ -196,11 +196,15 @@ def test_validate_html_file(sample_html):
 
 def test_get_element_text(sample_html):
     assert (
-        get_element_text(soup=sample_html, tag_name="div", class_name="quote__close")
+        get_element_text(
+            container=sample_html, tag_name="div", class_name="quote__close"
+        )
         == "Rs.549.00"
     )
     assert (
-        get_element_text(soup=sample_html, tag_name="div", class_name="quote__date")
+        get_element_text(
+            container=sample_html, tag_name="div", class_name="quote__date"
+        )
         == "^ As of Fri, Nov 27, 2026 12:01 PM"
     )
 

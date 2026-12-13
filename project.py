@@ -362,6 +362,28 @@ def validate_top_indices(name):
         sys.exit()
 
 
+def get_element_text(
+    container: Tag | BeautifulSoup,
+    class_name: str,
+    tag_name="div",
+    index: int | None = None,
+) -> str:
+    """
+    Extract text for given element inside a tag container or BeautifulSoup object.
+    """
+    element = container.find(tag_name, class_=class_name)
+    if element is None:
+        raise LookupError(f"No match found for '{tag_name, class_name}'")
+    if index is None:
+        return element.get_text(strip=True)
+    if not (0 <= index < len(element)):
+        raise IndexError(
+            f"The given index {index}, is out of range with total length {len(element)} for tag '{element}'"
+        )
+    else:
+        return element.contents[index].get_text(strip=True)
+
+
 def get_sibling_text(
     container: Tag,
     label: str,
@@ -380,14 +402,6 @@ def get_sibling_text(
         raise LookupError(f"Couldn't extract text from the given {label}'s value tag")
     else:
         return value_tag.get_text(strip=True)
-
-
-def get_element_text(soup, tag_name, class_name):
-    # Get text string for div class text
-    element = soup.find(f"{tag_name}", class_=class_name)
-    if element is None:
-        raise LookupError()
-    return element.get_text(strip=True)
 
 
 def get_stats_value(soup, label):
@@ -556,18 +570,21 @@ def main():
         print("Session:", session_state)
         if index_block is not None:
             print("Index Name:", normalize)
-            index_price = (
-                index_block.find("h1", class_="marketIndices__price")
-                .contents[0]
-                .get_text(strip=True)
+            index_price = get_element_text(
+                container=index_block,
+                class_name="marketIndices__price",
+                tag_name="h1",
+                index=0,
             )
             print("Index Price:", index_price)
             index_change = get_element_text(
-                soup=index_block, tag_name="span", class_name="marketIndices__change"
+                container=index_block,
+                tag_name="span",
+                class_name="marketIndices__change",
             )
             print("Index Price Change:", index_change)
             index_date = get_element_text(
-                soup=index_block, tag_name="div", class_name="marketIndices__date"
+                container=index_block, tag_name="div", class_name="marketIndices__date"
             )
             index_date = index_date.translate(
                 index_date.maketrans("", "", "Asof")
@@ -620,7 +637,7 @@ def main():
             validate_html_file(symbol=args.show_info, soup=soup)
 
         quote_date = get_element_text(
-            soup=soup, tag_name="div", class_name="quote__date"
+            container=soup, tag_name="div", class_name="quote__date"
         )  # Get SYMBOL data retrieval time
         _, retrieval_time = quote_date.split("^ As of")
 
@@ -650,13 +667,13 @@ def main():
 
         # Bidding information
         current_price = get_element_text(
-            soup=soup, tag_name="div", class_name="quote__close"
+            container=soup, tag_name="div", class_name="quote__close"
         )  # Get the current price
         change_value = get_element_text(
-            soup=soup, tag_name="div", class_name="change__value"
+            container=soup, tag_name="div", class_name="change__value"
         )  # Get the change value/percent of a current price change percent
         change_percent = get_element_text(
-            soup=soup, tag_name="div", class_name="change__percent"
+            container=soup, tag_name="div", class_name="change__percent"
         )
         if "-" in change_value:
             change_value = "▼" + change_value
