@@ -5,7 +5,7 @@ from fake_useragent import UserAgent
 from rich.console import Console
 from rich.table import Table
 from rich.text import Text
-from rich import print
+from rich import print, style, box
 from rich.prompt import Prompt
 import argparse
 import difflib
@@ -326,6 +326,17 @@ def create_bidding_info_table(title, caption, **cols):
     return table
 
 
+def create_top_indices_table(
+    column_names, row_values, style="grey19", box=box.HEAVY_HEAD
+):
+    table = Table(expand=True, box=box, header_style="bold grey0")
+    for col in column_names:
+        # TODO: add ability to style each column individually
+        table.add_column(col, justify="center", style=style, ratio=1)
+    table.add_row(*row_values)
+    return table
+
+
 def validate_top_indices(name):
     top_market_indices = (
         "KSE100",
@@ -405,6 +416,7 @@ def get_sibling_text(
 
 
 def get_stats_value(soup, label):
+    # TODO: maybe get rid of it, and use get_element_text()
     # Get text string for sibling tag
     stats_block = soup.find("div", class_="stats")
     if stats_block is not None:
@@ -422,6 +434,7 @@ def get_stats_value(soup, label):
 
 
 def get_labeled_value(soup, tag_name, label, container_class, label_class):
+    # TODO: maybe get rid of it, only used to get session state
     container = soup.find(tag_name, class_=container_class)
     if container is not None:
         label_element = container.find(tag_name, class_=label_class, string=label)
@@ -539,6 +552,26 @@ def main():
         sys.exit()
 
     """Extract and Show TOP MARKET INDICES summary using BeautifulSoup"""
+    index_desc = {  # Each top index short description
+        "KSE100": "Main benchmark, 100 companies (total return",
+        "KSE100PR": "KSE100, price return only (excludes dividends)",
+        "ALLSHR": "All-share index",
+        "KSE30": "30 most liquid companies",
+        "KMI30": "30 Shariah-compliant companies",
+        "BKTI": "Banking sector tradable index",
+        "OGTI": "Oil and gas sector tradable index",
+        "KMIALLSHR": "All Shariah-compliant shares",
+        "PSXDIV20": "20 high dividends-paying companies",
+        "UPP9": "UBL Pakistan Enterprise ETF index",
+        "NITPGI": "NIT Pakistan Gateway ETF index",
+        "NBPPGI": "NBP Growth ETF index",
+        "MZNPI": "Meezan Pakistan ETF index",
+        "JSMFI": "JS Global Banking Sector ETF index",
+        "ACI": "Alfalah Consumer ETF index",
+        "JSGBKTI": "JS Global Banking Sector ETF index",
+        "HBLTTI": "HBL Total Treasury ETF index",
+        "MII30": "Mahana Islamic index, 30 companies",
+    }
 
     # Extract top PSX market indices data
     if args.market_overview is not None:
@@ -559,15 +592,14 @@ def main():
             class_="tabs__panel marketIndices__details",
             attrs={"data-name": f"{normalize}"},
         )
-        # TODO: Filter out the useful values
-        session_state = get_labeled_value(
+        market_status = get_labeled_value(
             soup=soup,
             tag_name="div",
             label="State",
             container_class="markets__item__stat",
             label_class="markets__item__stat__label",
         )
-        print("Session:", session_state)
+        print("Session:", market_status)
         if index_block is not None:
             print("Index Name:", normalize)
             index_price = get_element_text(
@@ -585,16 +617,18 @@ def main():
                 class_name="marketIndices__change",
             )
             if "-" in index_change:
-                index_change = Text("▼ " + index_change, style="red")
+                index_value_change = Text(index_price)
+                index_change = f'{" ▼" + index_change}'
+                index_value_change.append(index_change, style="red")
             else:
-                index_change = Text("▲ " + index_change, style="green")
+                index_value_change = Text(index_price)
+                index_change = f'{" ▲" + index_change}'
+                index_value_change.append(index_change, style="green")
             print("Index Price Change:", index_change)
             index_date = get_element_text(
                 container=index_block, tag_name="div", class_name="marketIndices__date"
             )
-            index_date = index_date.translate(
-                index_date.maketrans("", "", "Asof")
-            ).strip()
+            index_date = index_date.lstrip("As of")
             print("Index Date:", index_date)
             index_high = get_sibling_text(container=index_block, label="High")
             print("High:", index_high)
@@ -602,22 +636,78 @@ def main():
             print("Low:", index_low)
             index_volume = get_sibling_text(container=index_block, label="Volume")
             print("Volume:", index_volume)
+            # TODO: add red and green indicator for yearly and year-to-day changes, maybe use a function using Text() object
             one_year_change = get_sibling_text(
                 container=index_block, label="1-Year Change"
             )
             print("1-Year Change:", one_year_change)
             ytd_change = get_sibling_text(container=index_block, label="YTD Change")
             print("YTD Change:", ytd_change)
-            previous_close = get_sibling_text(
+            index_previous_close = get_sibling_text(
                 container=index_block, label="Previous Close"
             )
-            print("Previous Close:", previous_close)
+            print("Previous Close:", index_previous_close)
             day_range = get_sibling_text(container=index_block, label="DAY RANGE")
             print("DAY RANGE:", day_range)
             week_52_range = get_sibling_text(
                 container=index_block, label="52-WEEK RANGE"
             )
             print("52-WEEK RANGE:", week_52_range)
+
+            # TOP INDICES table formation
+            index_header_table = create_top_indices_table(
+                column_names=["Retrieval Time", "Index Value", "Market Status"],
+                row_values=[index_date, index_value_change, market_status],
+            )
+
+            index_value_table = create_top_indices_table(
+                column_names=["High", "Low", "Volume"],
+                row_values=[index_high, index_low, index_volume],
+            )
+            index_change_table = create_top_indices_table(
+                column_names=["1-Year Change", "YTD Change", "Previous Close"],
+                row_values=[one_year_change, ytd_change, index_previous_close],
+            )
+            index_range_table = create_top_indices_table(
+                column_names=["Day Range", "52-Week Range"],
+                row_values=[day_range, week_52_range],
+            )
+
+            """ 
+            Grid formation: Using TOP INDICES tables
+            """
+
+            index_main_grid = Table.grid(expand=True)
+            index_body_grid = Table.grid(expand=True)
+            index_header_grid = Table.grid(expand=True)
+            index_footer_grid = Table.grid(expand=True)
+
+            # Header tables grid
+            index_header_grid.add_column(justify="center")
+            index_header_grid.add_row(index_header_table)
+            index_header_grid.add_row()
+
+            # Middle tables grid
+            index_body_grid.add_column(justify="left", ratio=1)
+            index_body_grid.add_column(justify="right", ratio=1)
+            index_body_grid.add_row(index_value_table, index_change_table)
+            index_body_grid.add_row()
+
+            # Bottom tables grid
+            index_footer_grid.add_column(justify="full")
+            index_footer_grid.add_row(index_range_table)
+
+            # Main/Outer Grid, holding all other grids
+            index_main_grid.add_column(justify="center")
+            index_main_grid.add_row(index_header_grid)
+            index_main_grid.add_row(index_body_grid)
+            index_main_grid.add_row(index_footer_grid)
+            index_main_grid.title = (
+                f"[bold] PSX: [bold]{normalize}[/bold] Index Overview"
+            )
+            index_main_grid.caption = f"*[bold]{normalize}[/bold]: {index_desc.get(normalize, "Unknown")}. High, Low and Volume are for today's session."
+            print(index_main_grid)
+
             sys.exit()
 
     """Extract and Show Stock SYMBOL Info using BeautifulSoup"""
