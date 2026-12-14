@@ -577,11 +577,17 @@ def main():
                 index=0,
             )
             print("Index Price:", index_price)
+
+            # Get index price change (value + percent)
             index_change = get_element_text(
                 container=index_block,
                 tag_name="span",
                 class_name="marketIndices__change",
             )
+            if "-" in index_change:
+                index_change = Text("▼ " + index_change, style="red")
+            else:
+                index_change = Text("▲ " + index_change, style="green")
             print("Index Price Change:", index_change)
             index_date = get_element_text(
                 container=index_block, tag_name="div", class_name="marketIndices__date"
