@@ -294,6 +294,21 @@ def force_show_stock_info(symbol):
         sys.exit()
 
 
+def get_styled_text(txt):
+    if "-" in txt:
+        txt = " ▼" + txt
+        return Text(text=txt, style="red")
+    elif "0.00" in txt:
+        return Text(text=txt, style="grey19")
+    elif "Open" in txt:
+        return Text(text=txt, style="green")
+    elif "Closed" in txt:
+        return Text(text=txt, style="dim")
+    else:
+        txt = " ▲" + txt
+        return Text(text=txt, style="green")
+
+
 def create_stock_overview_table(title, caption, **cols):
     # Create a table for stock overview information
     table = Table(
@@ -332,7 +347,7 @@ def create_top_indices_table(
     table = Table(expand=True, box=box, header_style="bold grey0")
     for col in column_names:
         # TODO: add ability to style each column individually
-        table.add_column(col, justify="center", style=style, ratio=1)
+        table.add_column(col, justify="center", style=style, ratio=1, no_wrap=True)
     table.add_row(*row_values)
     return table
 
@@ -592,23 +607,22 @@ def main():
             class_="tabs__panel marketIndices__details",
             attrs={"data-name": f"{normalize}"},
         )
-        market_status = get_labeled_value(
-            soup=soup,
-            tag_name="div",
-            label="State",
-            container_class="markets__item__stat",
-            label_class="markets__item__stat__label",
+        market_status = get_styled_text(
+            txt=get_labeled_value(
+                soup=soup,
+                tag_name="div",
+                label="State",
+                container_class="markets__item__stat",
+                label_class="markets__item__stat__label",
+            )
         )
-        print("Session:", market_status)
         if index_block is not None:
-            print("Index Name:", normalize)
-            index_price = get_element_text(
+            index_value = get_element_text(
                 container=index_block,
                 class_name="marketIndices__price",
                 tag_name="h1",
                 index=0,
             )
-            print("Index Price:", index_price)
 
             # Get index price change (value + percent)
             index_change = get_element_text(
@@ -616,43 +630,30 @@ def main():
                 tag_name="span",
                 class_name="marketIndices__change",
             )
-            if "-" in index_change:
-                index_value_change = Text(index_price)
-                index_change = f'{" ▼" + index_change}'
-                index_value_change.append(index_change, style="red")
-            else:
-                index_value_change = Text(index_price)
-                index_change = f'{" ▲" + index_change}'
-                index_value_change.append(index_change, style="green")
-            print("Index Price Change:", index_change)
+            index_value_change = Text(index_value).append(
+                get_styled_text(txt=index_change)
+            )
             index_date = get_element_text(
                 container=index_block, tag_name="div", class_name="marketIndices__date"
             )
-            index_date = index_date.lstrip("As of")
-            print("Index Date:", index_date)
+            index_date = Text(text=index_date.lstrip("As of"), style="grey42")
             index_high = get_sibling_text(container=index_block, label="High")
-            print("High:", index_high)
             index_low = get_sibling_text(container=index_block, label="Low")
-            print("Low:", index_low)
             index_volume = get_sibling_text(container=index_block, label="Volume")
-            print("Volume:", index_volume)
-            # TODO: add red and green indicator for yearly and year-to-day changes, maybe use a function using Text() object
-            one_year_change = get_sibling_text(
-                container=index_block, label="1-Year Change"
+            one_year_change = get_styled_text(
+                txt=get_sibling_text(container=index_block, label="1-Year Change")
             )
-            print("1-Year Change:", one_year_change)
-            ytd_change = get_sibling_text(container=index_block, label="YTD Change")
-            print("YTD Change:", ytd_change)
-            index_previous_close = get_sibling_text(
-                container=index_block, label="Previous Close"
+            ytd_change = get_styled_text(
+                txt=get_sibling_text(container=index_block, label="YTD Change")
             )
-            print("Previous Close:", index_previous_close)
+            index_previous_close = Text(
+                text=get_sibling_text(container=index_block, label="Previous Close"),
+                style="dim cyan",
+            )
             day_range = get_sibling_text(container=index_block, label="DAY RANGE")
-            print("DAY RANGE:", day_range)
             week_52_range = get_sibling_text(
                 container=index_block, label="52-WEEK RANGE"
             )
-            print("52-WEEK RANGE:", week_52_range)
 
             # TOP INDICES table formation
             index_header_table = create_top_indices_table(
