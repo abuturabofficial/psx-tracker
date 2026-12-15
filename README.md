@@ -19,6 +19,7 @@ I'm pretty enjoying this project. But it's get complex for the final project to 
 - [ ] Check if the market is already closed, or it's holiday today. And based on that information, decide to fetch symbol data.
 - [ ] If market is in session, the data should be fetch every time user asks for it, regardless of already present file
 - [ ] Add `--refresh/-r` flag to allow user to fetch data anyway regardless the market is closed or on holiday
+- [ ] Add live display using `rich` module's `Live()` object. (Would need major restructure across the project to fetch live updates every few seconds; maybe will get rate limited too)
 
 <details open>
 <summary>⚠️ <strong>Disclaimer:</strong></summary>
