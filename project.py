@@ -462,10 +462,8 @@ def main():
             title=f'Pakistan Stock Exchange --- Search results for "{args.search_symbols}"',
             caption=f' Showing "{len(matched)} of {count_rows}" matching entries',
         )
-        i = 1
-        for m in matched:
+        for i, m in enumerate(matched, start=1):
             table.add_row(str(i), m["symbol"], m["name"], m["sector"])
-            i += 1
         console = Console()
         console.print(table)
         sys.exit()
@@ -474,14 +472,12 @@ def main():
         count_rows = count_csv_rows(filepath="data/psx_listings.csv")
         table = create_listings_table(
             title="Pakistan Stock Exchange --- Listings",
-            caption=f' showing "{args.show_listings.upper().strip()} of {count_rows}" entries',
+            caption=f'showing "{args.show_listings.upper().strip()} of {count_rows}" entries',
         )
         if args.show_listings.lower().strip() == "all":  # show all listings
             rows = load_csv_rows("data/psx_listings.csv")
-            i = 1
-            for row in rows:
+            for i, row in enumerate(rows, start=1):
                 table.add_row(str(i), row["symbol"], row["name"], row["sector"])
-                i += 1
             console = Console()
             console.print(table)
             sys.exit()
@@ -496,13 +492,11 @@ def main():
                 )
                 sys.exit()
             rows = load_csv_rows("data/psx_listings.csv")
-            i = 0
-            for row in rows:
+            for i, row in enumerate(rows, start=0):
                 if i == int(args.show_listings):
                     break
                 else:
                     table.add_row(str(i + 1), row["symbol"], row["name"], row["sector"])
-                i += 1
             console = Console()
             console.print(table)
             sys.exit()
