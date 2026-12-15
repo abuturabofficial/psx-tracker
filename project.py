@@ -348,10 +348,10 @@ def create_bidding_info_table(title, caption, **cols):
     return table
 
 
-def create_top_indices_table(
-    column_names, row_values, style="grey19", box=box.HEAVY_HEAD
+def create_stock_table(
+    column_names, row_values, style="grey19", table_borders=box.HEAVY_HEAD
 ):
-    table = Table(expand=True, box=box, header_style="bold grey0")
+    table = Table(expand=True, box=table_borders, header_style="bold grey0")
     for col in column_names:
         # TODO: add ability to style each column individually
         table.add_column(col, justify="center", style=style, ratio=1, no_wrap=True)
@@ -663,20 +663,20 @@ def main():
             )
 
             # TOP INDICES table formation
-            index_header_table = create_top_indices_table(
+            index_header_table = create_stock_table(
                 column_names=["Retrieval Time", "Index Value", "Market Status"],
                 row_values=[index_date, index_value_change, market_status],
             )
 
-            index_value_table = create_top_indices_table(
+            index_value_table = create_stock_table(
                 column_names=["High", "Low", "Volume"],
                 row_values=[index_high, index_low, index_volume],
             )
-            index_change_table = create_top_indices_table(
+            index_change_table = create_stock_table(
                 column_names=["1-Year Change", "YTD Change", "Previous Close"],
                 row_values=[one_year_change, ytd_change, index_previous_close],
             )
-            index_range_table = create_top_indices_table(
+            index_range_table = create_stock_table(
                 column_names=["Day Range", "52-Week Range"],
                 row_values=[day_range, week_52_range],
             )
@@ -746,28 +746,12 @@ def main():
         _, retrieval_time = quote_date.split("^ As of")
 
         # SYMBOL Overview
-        open_price = get_stats_value(soup=soup, label="Open")  # Open price
-        high_price = get_stats_value(soup=soup, label="High")  # High price
-        low_price = get_stats_value(soup=soup, label="Low")  # Low price
-        total_volume = get_stats_value(soup=soup, label="Volume")  # Total symbol Volume
-
-        # Create stock overview info table
-        if soup.title is not None:  # Get title
-            title = soup.title.text
-            table = create_stock_overview_table(
-                title=title,
-                caption=f"Showing stock overview for {args.show_info.strip().upper()}",
-                first="Open",
-                second="High",
-                third="Low",
-                fourth="Volume",
-            )
-            table.add_row(
-                retrieval_time, open_price, high_price, low_price, total_volume
-            )
-            console = Console()
-            print()
-            console.print(table)
+        symbol_open_price = get_stats_value(soup=soup, label="Open")  # Open price
+        symbol_high_price = get_stats_value(soup=soup, label="High")  # High price
+        symbol_low_price = get_stats_value(soup=soup, label="Low")  # Low price
+        symbol_volume = get_stats_value(
+            soup=soup, label="Volume"
+        )  # Total symbol Volume
 
         # Bidding information
         current_price = get_element_text(
@@ -779,31 +763,50 @@ def main():
         change_percent = get_element_text(
             container=soup, tag_name="div", class_name="change__percent"
         )
-        if "-" in change_value:
-            change_value = "▼" + change_value
-            change_price = Text(current_price)
-            change_price.append(f" {change_value}{change_percent}", style="red")
-        else:
-            change_value = "▲" + change_value
-            change_price = Text(current_price)
-            change_price.append(f" {change_value}{change_percent}", style="green")
-
-        last_day_closing_price = get_stats_value(
-            soup=soup, label="LDCP"
-        )  # Get last day closing price
-        ask_price = get_stats_value(soup=soup, label="Ask Price")  # Get ask Price
-        if "0.00" in ask_price:
-            ask_price = Text("Market Closed", style="bright_yellow")
-
-        # Create bidding info table
-        table = create_bidding_info_table(
-            title="Bidding Information",
-            caption=f"Bidding overview for {args.show_info.strip().upper()}\n\n*LDCP = Last Day Closing Price",
+        current_symbol_price = Text(text=current_price).append(
+            get_styled_text(txt=change_value + change_percent)
         )
-        table.add_row(change_price, last_day_closing_price, ask_price)
+        symbol_ldcp = Text(
+            text=get_stats_value(soup=soup, label="LDCP"), style="grey42"
+        )  # Get last day closing price
+        symbol_ask_price = get_stats_value(
+            soup=soup, label="Ask Price"
+        )  # Get ask Price
+        if "0.00" in symbol_ask_price:
+            symbol_ask_price = Text("Market Closed", style="bright_yellow")
+
+        """
+        SYMBOL Overview and Bidding Info Tables
+        """
+
+        symbol_overview_table = create_stock_table(
+            column_names=["Retrieval Time", "Current Price"],
+            row_values=[retrieval_time, current_symbol_price],
+        )
+        if soup.title is not None:
+            symbol_overview_table.title = f"[bold]{soup.title.text}"
+        symbol_info_table = create_stock_table(
+            column_names=["Open", "High", "Low", "Volume"],
+            row_values=[
+                symbol_open_price,
+                symbol_high_price,
+                symbol_low_price,
+                symbol_volume,
+            ],
+        )
+        symbol_bidding_info_table_one = create_stock_table(
+            column_names=["Ask Price", "LDCP*"],
+            row_values=[symbol_ask_price, symbol_ldcp],
+        )
+        symbol_bidding_info_table_one.caption = f"Showing stock overview for [bold]{args.show_info.strip().upper()}[/bold]\n\n[bold]*LDCP[/bold] = Last Day Closing Price"
         console = Console()
         print()
-        console.print(table)
+        console.print(symbol_overview_table)
+        print()
+        console.print(symbol_info_table)
+        print()
+        console.print(symbol_bidding_info_table_one)
+
         sys.exit()
 
 
