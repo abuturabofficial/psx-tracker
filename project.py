@@ -348,7 +348,16 @@ def validate_top_indices(name):
         "HBLTTI",
         "MII30",
     )
+    print()
+    print(
+        f"[dim cyan]:magnifying_glass_tilted_left: Validating input index [bold underline]{name}[/bold underline] against available PSX's official Indices..."
+    )
     if name in top_market_indices:
+        print()
+        print(
+            f"[bright_green]:white_check_mark: Validation Successful. The index [bold underline]{name}[/bold underline] is valid."
+        )
+        print()
         return name
     else:
         # Get close matches for wrongly typed index name
@@ -358,7 +367,7 @@ def validate_top_indices(name):
             matches = "__"
         print()
         print(
-            f"[red]:cross_mark: Unknown index [bold underline]{name}[/bold underline]. Please type a correct PSX index name![/red]\n\n[bright_green]:information:  Did you mean [bold underline]{matches}[/bold underline]?[/bright_green]"
+            f"[red]:cross_mark: Validation Faild! Unknown index [bold underline]{name}[/bold underline]. Please type a correct PSX index name![/red]\n\n[bright_green]:information:  Did you mean [bold underline]{matches}[/bold underline]?[/bright_green]"
         )
         sys.exit()
 
