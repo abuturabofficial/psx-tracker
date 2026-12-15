@@ -46,28 +46,42 @@ def fetch_symbol(symbol: str) -> requests.Response:
             print(
                 f"[dim cyan]:hourglass_flowing_sand: Please hold on, fetching [bold]Top PSX Market Indices[/bold] summary from PSX Data Portal..."
             )
-            url = f"https://dps.psx.com.pk"
+            url = f"https://dps.psx.com.pk/"
         else:
             print()
             print(
                 f"[dim cyan]:hourglass_flowing_sand: Please hold on, fetching stock information for [bold underline]{symbol}[/bold underline] from PSX Data Portal..."
             )
             url = f"https://dps.psx.com.pk/company/{symbol}"
-        session = requests.session()
         headers = {
-            "UserAgent": UserAgent().random,
-            "Accept-Languge": "en-US,en;q=0.9",
-            "Accept-Encoding": "gzip, deflate, br, zstd",
-            "Connection": "keep-alive",
+            "User-Agent": UserAgent().random,
+            "Accept-Language": "en-US,en;q=0.9",
+            "Accept-Encoding": "gzip, deflate",
             "Referer": "https://google.com",
         }
-        return session.get(url, headers=headers)
-    except requests.exceptions.RequestException:
+        session = requests.session()
+        response = session.get(url=url, headers=headers, timeout=5)
+        response.raise_for_status()
+    except requests.exceptions.ConnectionError as err:
         print()
         print(
-            "[bold red]:cross_mark: Couldn't fetch your data!!![/bold red]\n\n[yellow]Make sure you're connected to the Internet. Try again later![/yellow]"
+            f"[bold red]:cross_mark: Couldn't fetch your data. Please check your internet connection![/bold red]\n\n[dim yellow]:information:  {err}[/dim yellow]"
         )
         sys.exit()
+    except requests.exceptions.Timeout as err:
+        print()
+        print(
+            "[bold red]:cross_mark: Request timed out![/bold red]\n\n[dim yellow]:information:  [underline]{err}[/underline][/dim yellow]"
+        )
+        sys.exit()
+    except requests.exceptions.HTTPError as err:
+        print()
+        print(
+            f"[bold red]:cross_mark: Couldn't find data for [underline]{symbol}[/underline]. Please check your spellings, and try again later.[/red bold]\n\n[dim yellow]:information:  [underline]{err}[underline]"
+        )
+        sys.exit()
+    else:
+        return response
 
 
 def force_fetch_symbol(symbol: str):
@@ -450,6 +464,7 @@ def get_labeled_value(soup, tag_name, label, container_class, label_class):
 
 
 def main():
+    # TODO: Cleanup "Not Found" manual check for HTML files, which is not covered by raise_for_status() codes of requests
     """Parser CLI flags"""
     parser = command_parser()
     args = parser.parse_args()
