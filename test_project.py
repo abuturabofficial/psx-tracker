@@ -9,8 +9,6 @@ from project import (
     is_flag_input_empty,
     is_symbol_valid,
     create_listings_table,
-    create_stock_overview_table,
-    create_bidding_info_table,
     command_parser,
     save_html_file,
     validate_html_file,
@@ -135,34 +133,6 @@ def test_create_listings_table():
         table, Table
     )  # Returns `True` if table is part of the Table object
     assert table.title == "Unit Test"
-    assert table.caption == "Using pytest"
-
-
-def test_create_stock_overiew_table():
-    table = create_stock_overview_table(
-        title="Testing stock overview table",
-        caption="Using pytest",
-        first="one",
-        second="two",
-        third="three",
-        fourth="four",
-    )
-    assert isinstance(
-        table, Table
-    )  # Returns `True` if table is part of the Table object
-    assert table.title == "[bold]Testing stock overview table[/bold]"
-    assert table.caption == "Using pytest"
-
-
-def test_create_bidding_info_table():
-    table = create_bidding_info_table(
-        title="Testing bidding info table",
-        caption="Using pytest",
-    )
-    assert isinstance(
-        table, Table
-    )  # Returns `True` if table is part of the Table object
-    assert table.title == "[bold]Testing bidding info table[/bold]"
     assert table.caption == "Using pytest"
 
 

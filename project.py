@@ -316,38 +316,6 @@ def get_styled_text(txt: str) -> Text:
         return Text(text=txt, style="green")
 
 
-def create_stock_overview_table(title, caption, **cols):
-    # Create a table for stock overview information
-    table = Table(
-        title=f"[bold]{title}[/bold]",
-        caption=caption,
-        expand=True,
-        show_lines=True,
-        header_style="bold grey0",
-    )
-    table.add_column("Retrieval Time", justify="center", style="grey42")
-    table.add_column(cols["first"], justify="center", style="grey19")
-    table.add_column(cols["second"], justify="center", style="grey19")
-    table.add_column(cols["third"], justify="center", style="grey19")
-    table.add_column(cols["fourth"], justify="center", style="grey19")
-    return table
-
-
-def create_bidding_info_table(title, caption, **cols):
-    # Create a table for bidding information
-    table = Table(
-        title=f"[bold]{title}[/bold]",
-        caption=caption,
-        expand=True,
-        show_lines=True,
-        header_style="bold grey0",
-    )
-    table.add_column("Current Price", justify="center", style="grey19")
-    table.add_column("LDCP", justify="center", style="grey42")
-    table.add_column("Ask Price", justify="center", style="cyan")
-    return table
-
-
 def create_stock_table(
     column_names, row_values, style="grey19", table_borders=box.HEAVY_HEAD
 ):
