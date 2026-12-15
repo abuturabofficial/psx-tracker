@@ -294,14 +294,21 @@ def force_show_stock_info(symbol):
         sys.exit()
 
 
-def get_styled_text(txt):
-    if "-" in txt:
+def get_styled_text(txt: str) -> Text:
+    """
+    Stylize the change values(red and green for respective trend) for SYMBOL and TOP indices using rich Text() object
+    """
+    if "-" in txt and "%" in txt:
         txt = " ▼" + txt
         return Text(text=txt, style="red")
     elif "0.00" in txt:
         return Text(text=txt, style="grey19")
     elif "Open" in txt:
         return Text(text=txt, style="green")
+    elif "Pre-Open" in txt:
+        return Text(text=txt, style="dim green")
+    elif "Break" in txt:
+        return Text(text=txt, style="dim bright_yellow")
     elif "Closed" in txt:
         return Text(text=txt, style="dim")
     else:
