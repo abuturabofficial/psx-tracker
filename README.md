@@ -20,6 +20,10 @@ I'm pretty enjoying this project. But it's get complex for the final project to 
 - [ ] If market is in session, the data should be fetch every time user asks for it, regardless of already present file
 - [ ] Add `--refresh/-r` flag to allow user to fetch data anyway regardless the market is closed or on holiday
 - [ ] Add live display using `rich` module's `Live()` object. (Would need major restructure across the project to fetch live updates every few seconds; maybe will get rate limited too)
+- [ ] Enhance `--overview <index-name>` with **REG** and **FUT** tabs using [`rich`](https://rich.readthedocs.io/en/stable/index.html)(for tabular data) and [`textual`](https://textual.textualize.io/) (for tabs support) modules
+- [ ] Add **Market Performers** and **Fixed Income Market Performers** data tables
+  - These values (tested for Market Performers) can only be fetched using `requests` module if `X-Req-Id = <id>` header is given. I don't know how it's set, but it does change after sometime. Without it, you get either `404 or 403` HTTP errors.
+  - One approach could be to ask the user to get their own id (From browser `Devtools > Network Tab > Fetch/XHR > Performers` and copy your `X-Req-Id` from `Headers > Request headers`)
 
 <details open>
 <summary>⚠️ <strong>Disclaimer:</strong></summary>
