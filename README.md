@@ -27,7 +27,8 @@ I'm pretty enjoying this project. But it's get complex for the final project to 
   - [ ] A tab for **Financials** (Annual and Quarterly data)
   - [ ] A tab for **Payouts** (All data)
 
-> [!IMPORTANT] Futures parent tag may contain multiple entries like **MEBL-NOVB** and **MEBL-DECB** etc., show relevant months. Each of these `attr` will have their own `Open`, `High`, `Low`, `Close` etc. Keep this in mind while writing extraction logic.
+> [!IMPORTANT]
+> Futures parent tag may contain multiple entries like **MEBL-NOVB** and **MEBL-DECB** etc., show relevant months. Each of these `attr` will have their own `Open`, `High`, `Low`, `Close` etc. Keep this in mind while writing extraction logic.
 
 - [ ] Add **Market Performers** and **Fixed Income Market Performers** data tables
   - These values (tested for Market Performers) can only be fetched using `requests` module if `X-Req-Id = <id>` header is given. I don't know how it's set, but it does change after sometime. Without it, you get either `404 or 403` HTTP errors.
