@@ -13,7 +13,6 @@ from project import (
     save_html_file,
     validate_html_file,
     get_element_text,
-    get_stats_value,
 )
 
 
@@ -177,8 +176,3 @@ def test_get_element_text(sample_html):
         )
         == "^ As of Fri, Nov 27, 2026 12:01 PM"
     )
-
-
-def test_get_stats_value(sample_html):
-    assert get_stats_value(soup=sample_html, label="Open") == "551.00"
-    assert get_stats_value(soup=sample_html, label="Low") == "548.90"

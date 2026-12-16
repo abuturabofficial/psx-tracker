@@ -316,7 +316,7 @@ def get_styled_text(txt: str) -> Text:
         txt = " ▼" + txt
         return Text(text=txt, style="red")
     elif "0.00" in txt:
-        return Text(text=txt, style="grey19")
+        return Text(text="Market Closed", style="bright_yellow")
     elif "Open" in txt:
         return Text(text=txt, style="green")
     elif "Pre-Open" in txt:
@@ -426,24 +426,6 @@ def get_sibling_text(
         raise LookupError(f"Couldn't extract text from the given {label}'s value tag")
     else:
         return value_tag.get_text(strip=True)
-
-
-def get_stats_value(soup, label):
-    # TODO: maybe get rid of it, and use get_element_text()
-    # Get text string for sibling tag
-    stats_block = soup.find("div", class_="stats")
-    if stats_block is not None:
-        stats_item = stats_block.find_next(class_="stats_label", string=label)
-    else:
-        raise LookupError()
-    if stats_item is not None:
-        stats_value = stats_item.find_next_sibling("div", class_="stats_value")
-    else:
-        raise LookupError()
-    if stats_value is not None:
-        return stats_value.get_text(strip=True)
-    else:
-        raise LookupError()
 
 
 def get_labeled_value(soup, tag_name, label, container_class, label_class):
@@ -732,14 +714,6 @@ def main():
         _, retrieval_time = quote_date.split("^ As of")
 
         # SYMBOL Overview
-        symbol_open_price = get_stats_value(soup=soup, label="Open")  # Open price
-        symbol_high_price = get_stats_value(soup=soup, label="High")  # High price
-        symbol_low_price = get_stats_value(soup=soup, label="Low")  # Low price
-        symbol_volume = get_stats_value(
-            soup=soup, label="Volume"
-        )  # Total symbol Volume
-
-        # Bidding information
         current_price = get_element_text(
             container=soup, tag_name="div", class_name="quote__close"
         )  # Get the current price
@@ -752,48 +726,122 @@ def main():
         current_symbol_price = Text(text=current_price).append(
             get_styled_text(txt=change_value + change_percent)
         )
-        symbol_ldcp = Text(
-            text=get_stats_value(soup=soup, label="LDCP"), style="grey42"
-        )  # Get last day closing price
-        symbol_ask_price = get_stats_value(
-            soup=soup, label="Ask Price"
-        )  # Get ask Price
-        if "0.00" in symbol_ask_price:
-            symbol_ask_price = Text("Market Closed", style="bright_yellow")
-
-        """
-        SYMBOL Overview and Bidding Info Tables
-        """
-
-        symbol_overview_table = create_stock_table(
-            column_names=["Retrieval Time", "Current Price"],
-            row_values=[retrieval_time, current_symbol_price],
+        # SYMBOL Bidding information
+        symbol_reg_block = soup.find(
+            "div", class_="tabs__panel", attrs={"data-name": "REG"}
         )
-        if soup.title is not None:
-            symbol_overview_table.title = f"[bold]{soup.title.text}"
-        symbol_info_table = create_stock_table(
-            column_names=["Open", "High", "Low", "Volume"],
-            row_values=[
-                symbol_open_price,
-                symbol_high_price,
-                symbol_low_price,
-                symbol_volume,
-            ],
-        )
-        symbol_bidding_info_table_one = create_stock_table(
-            column_names=["Ask Price", "LDCP*"],
-            row_values=[symbol_ask_price, symbol_ldcp],
-        )
-        symbol_bidding_info_table_one.caption = f"Showing stock overview for [bold]{args.show_info.strip().upper()}[/bold]\n\n[bold]*LDCP[/bold] = Last Day Closing Price"
-        console = Console()
-        print()
-        console.print(symbol_overview_table)
-        print()
-        console.print(symbol_info_table)
-        print()
-        console.print(symbol_bidding_info_table_one)
+        if symbol_reg_block is not None:
+            # Symbol market Overview
+            symbol_open_price = get_sibling_text(
+                container=symbol_reg_block, label="Open"
+            )
+            symbol_high_price = get_sibling_text(
+                container=symbol_reg_block, label="High"
+            )
+            symbol_low_price = get_sibling_text(container=symbol_reg_block, label="Low")
+            symbol_volume = get_sibling_text(container=symbol_reg_block, label="Volume")
+            # Symbol bidding information
+            symbol_circuit_breaker = get_sibling_text(
+                container=symbol_reg_block, label="CIRCUIT BREAKER"
+            )
+            symbol_day_range = get_sibling_text(
+                container=symbol_reg_block, label="DAY RANGE"
+            )
+            symbol_52_week_range = get_sibling_text(
+                container=symbol_reg_block, label="52-WEEK RANGE ^"
+            )
+            symbol_ask_price = get_styled_text(
+                txt=get_sibling_text(container=symbol_reg_block, label="Ask Price")
+            )
+            symbol_ask_volume = get_sibling_text(
+                container=symbol_reg_block, label="Ask Volume"
+            )
+            symbol_bid_price = get_sibling_text(
+                container=symbol_reg_block, label="Bid Price"
+            )
+            symbol_bid_volume = get_sibling_text(
+                container=symbol_reg_block, label="Bid Volume"
+            )
+            symbol_ldcp = Text(
+                text=get_sibling_text(container=symbol_reg_block, label="LDCP"),
+                style="grey42",
+            )
+            symbol_var = get_sibling_text(container=symbol_reg_block, label="VAR")
+            symbol_haircut = get_sibling_text(
+                container=symbol_reg_block, label="HAIRCUT"
+            )
+            symbol_pe_ratio = get_sibling_text(
+                container=symbol_reg_block, label="P/E Ratio (TTM) **"
+            )
+            symbol_1_year_change = get_styled_text(
+                txt=get_sibling_text(
+                    container=symbol_reg_block, label="1-Year Change * ^"
+                )
+            )
+            symbol_ytd_change = get_styled_text(
+                txt=get_sibling_text(container=symbol_reg_block, label="YTD Change * ^")
+            )
 
-        sys.exit()
+            """
+            SYMBOL Overview and Bidding Info Tables
+            """
+
+            symbol_overview_table = create_stock_table(
+                column_names=["Retrieval Time", "Current Price"],
+                row_values=[retrieval_time, current_symbol_price],
+            )
+            if soup.title is not None:
+                symbol_overview_table.title = f"[bold]{soup.title.text}"
+            symbol_info_table = create_stock_table(
+                column_names=["Open", "High", "Low", "Volume"],
+                row_values=[
+                    symbol_open_price,
+                    symbol_high_price,
+                    symbol_low_price,
+                    symbol_volume,
+                ],
+            )
+            symbol_bidding_info_table_one = create_stock_table(
+                column_names=["CIRCUIT BREAKER", "DAY RANGE", "52-WEEK RANGE ^"],
+                row_values=[
+                    symbol_circuit_breaker,
+                    symbol_day_range,
+                    symbol_52_week_range,
+                ],
+            )
+            symbol_bidding_info_table_two = create_stock_table(
+                column_names=["ASK PRICE", "ASK VOLUME", "BID PRICE", "BID VOLUME"],
+                row_values=[
+                    symbol_ask_price,
+                    symbol_ask_volume,
+                    symbol_bid_price,
+                    symbol_bid_volume,
+                ],
+            )
+            symbol_bidding_info_table_three = create_stock_table(
+                column_names=["LDCP ***", "VAR", "HAIRCUT", "P/E Ratio (TTM) **"],
+                row_values=[symbol_ldcp, symbol_var, symbol_haircut, symbol_pe_ratio],
+            )
+            symbol_bidding_info_table_four = create_stock_table(
+                column_names=["1-Year Change * ^", "YTD Change * ^"],
+                row_values=[symbol_1_year_change, symbol_ytd_change],
+            )
+            symbol_bidding_info_table_four.caption = f"Showing stock overview for [bold]{args.show_info.strip().upper()}[/bold]\n\n[bold]***[/bold] Last Day Closing Price\n[bold]**[/bold] Based on unconsolidated financials\n[bold]*[/bold] Returns not adjusted for payouts\n[bold]^[/bold] The historical stock prices have been adjusted to reflect stock splits to ensure comparability over time"
+
+            console = Console()
+            print()
+            console.print(symbol_overview_table)
+            print()
+            console.print(symbol_info_table)
+            print()
+            console.print(symbol_bidding_info_table_one)
+            print()
+            console.print(symbol_bidding_info_table_two)
+            print()
+            console.print(symbol_bidding_info_table_three)
+            print()
+            console.print(symbol_bidding_info_table_four)
+            sys.exit()
 
 
 if __name__ == "__main__":
