@@ -1,3 +1,4 @@
+import enum
 from typing import Iterator
 import requests
 from bs4 import BeautifulSoup, Tag
@@ -540,16 +541,35 @@ def main():
         boards_grid = Table.grid(expand=True)
         boards_grid.add_column(justify="center")
         main_board_grid = Table.grid(expand=True)
+        main_board_grid.add_column("left")
+        main_board_grid.add_column("right")
+        main_board_grid.add_column()
         gem_board_grid = Table.grid(expand=True)
         debt_board_grid = Table.grid(expand=True)
+        main_tables_list = []
         for d in main_board:
-            main_board_tables = create_stock_table(
-                column_names=["State", "Trades", "Volume", "Value"],
-                row_values=[d["State"], d["Trades"], d["Volume"], d["Value"]],
+            # main_board_tables = create_stock_table(
+            #     column_names=["State", "Trades", "Volume", "Value"],
+            #     row_values=[d["State"], d["Trades"], d["Volume"], d["Value"]],
+            # )
+            # main_board_tables.title = f"{d["Title"]}"
+            main_board_tables = Table(
+                title=d["Title"], expand=True, show_lines=True, show_header=False
             )
-            main_board_tables.title = f"[bold]{d["Title"]}"
-            boards_grid.add_row(main_board_tables)
-        print(boards_grid)
+            # TODO: Fix width between table rows, and make it modular
+            main_board_tables.add_column(justify="center", width=10)
+            main_board_tables.add_row("State", d["State"])
+            main_board_tables.add_row("Trades", d["Trades"])
+            main_board_tables.add_row("Volume", d["Volume"])
+            main_board_tables.add_row("Value", d["Value"])
+            main_tables_list.append(main_board_tables)
+        main_board_grid.title = f"[bold underline]MAIN BOARD"
+        print()
+        main_board_grid.add_row(*main_tables_list[:3])
+        main_board_grid.add_row(*main_tables_list[3:6])
+        main_board_grid.add_row(*main_tables_list[6:9])
+
+        print(main_board_grid)
 
     """Extract and Show TOP MARKET INDICES summary using BeautifulSoup"""
     index_desc = {  # Each top index short description
