@@ -191,7 +191,7 @@ def command_parser():
         "-f",
         "--fetch",
         metavar="<symbol> | <top>",
-        help="fetch symbol (MEBL, HBL, PTC etc.) data from PSX Data Portal, validates the symbol, and doesn't run if symbol isn't in the database. The <top> fetches PSX TOP INDICES market summary",
+        help="fetch symbol (MEBL, HBL, PTC etc.) data from PSX Data Portal, validates the symbol, and doesn't run if symbol isn't in the database. The <top> fetches PSX TOP INDICES market summary, and MAIN, GEM and DEBT boards summary for market wide stats",
     )
     parser.add_argument(
         "-ff",
@@ -214,8 +214,14 @@ def command_parser():
     parser.add_argument(
         "-o",
         "--market-overview",
+        action="store_true",
+        help="show market wide state, trades, volume, and value for the MAIN, GEM and DEBT BOARDS",
+    )
+    parser.add_argument(
+        "-io",
+        "--index-overview",
         metavar="<kse100> | <kmi30>",
-        help="prints market summary for given index name (All top PSX market indices are supported)",
+        help="show overview of an index, e.g. KSE100, KMI30 etc.",
     )
     parser.add_argument(
         "-i",
@@ -311,7 +317,6 @@ def create_stock_table(
 ):
     table = Table(expand=True, box=table_borders, header_style="bold grey0")
     for col in column_names:
-        # TODO: add ability to style each column individually
         table.add_column(col, justify="center", style=style, ratio=1, no_wrap=True)
     table.add_row(*row_values)
     return table
@@ -499,6 +504,53 @@ def main():
         save_html_file(filepath="./data/", symbol=symbol, response=r)
         sys.exit()
 
+    """
+    Extract and show MAIN, GEM, DEBT BOARDS Data with ––market-overview flag
+    """
+
+    if args.market_overview:
+        html = show_stock_info(symbol="TOP-INDICES")
+        soup = BeautifulSoup(html, "html.parser")
+        boards_block = soup.find("div", class_="glide", id="marketsSlider")
+        main_board, gem_board, debt_board = [], [], []
+        if boards_block is None:
+            raise LookupError("The glider tag for main,gem, and debt boards is missing")
+        slides = boards_block.find_all(class_="glide__slide")
+        for slide in slides:
+            key = str(slide["data-key"])
+            title_tag = slide.find(class_="markets__item__title")
+            if title_tag is None:
+                raise LookupError(
+                    "The title tag for 'class = markets__item__title' is missing"
+                )
+            title = title_tag.get_text(strip=True)
+            record = {"Title": title}
+            stats = slide.find_all("div", class_="markets__item__stat")
+            for stat in stats:
+                label, value = stat.stripped_strings
+                record[label] = value
+            if key.startswith("GEM-"):
+                gem_board.append(record)
+            elif key == "BNB":
+                debt_board.append(record)
+            else:
+                main_board.append(record)
+
+        # Tables MAIN, GEM, DEBT
+        boards_grid = Table.grid(expand=True)
+        boards_grid.add_column(justify="center")
+        main_board_grid = Table.grid(expand=True)
+        gem_board_grid = Table.grid(expand=True)
+        debt_board_grid = Table.grid(expand=True)
+        for d in main_board:
+            main_board_tables = create_stock_table(
+                column_names=["State", "Trades", "Volume", "Value"],
+                row_values=[d["State"], d["Trades"], d["Volume"], d["Value"]],
+            )
+            main_board_tables.title = f"[bold]{d["Title"]}"
+            boards_grid.add_row(main_board_tables)
+        print(boards_grid)
+
     """Extract and Show TOP MARKET INDICES summary using BeautifulSoup"""
     index_desc = {  # Each top index short description
         "KSE100": "Main benchmark, 100 companies (total return)",
@@ -522,13 +574,13 @@ def main():
     }
 
     # Extract top PSX market indices data
-    if args.market_overview is not None:
-        is_flag_input_empty(args.market_overview)
+    if args.index_overview is not None:
+        is_flag_input_empty(args.index_overview)
         # Remove white spaces, uppercase it. Remove any "-" or "_" character
         normalize = (
-            args.market_overview.strip()
+            args.index_overview.strip()
             .upper()
-            .translate(args.market_overview.maketrans("", "", "-_"))
+            .translate(args.index_overview.maketrans("", "", "-_"))
         )
 
         # Fetch and show SUMMARY of TOP MARKET INDICES
