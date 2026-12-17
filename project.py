@@ -428,23 +428,6 @@ def get_sibling_text(
         return value_tag.get_text(strip=True)
 
 
-def get_labeled_value(soup, tag_name, label, container_class, label_class):
-    # TODO: maybe get rid of it, only used to get session state
-    container = soup.find(tag_name, class_=container_class)
-    if container is not None:
-        label_element = container.find(tag_name, class_=label_class, string=label)
-    else:
-        raise LookupError()
-    if label_element is not None:
-        value_element = label_element.find_next_sibling(tag_name)
-    else:
-        raise LookupError()
-    if value_element is not None:
-        return value_element.get_text(strip=True)
-    else:
-        raise LookupError()
-
-
 def main():
     # TODO: Cleanup "Not Found" manual check for HTML files, which is not covered by raise_for_status() codes of requests
     """Parser CLI flags"""
@@ -543,7 +526,7 @@ def main():
 
     """Extract and Show TOP MARKET INDICES summary using BeautifulSoup"""
     index_desc = {  # Each top index short description
-        "KSE100": "Main benchmark, 100 companies (total return",
+        "KSE100": "Main benchmark, 100 companies (total return)",
         "KSE100PR": "KSE100, price return only (excludes dividends)",
         "ALLSHR": "All-share index",
         "KSE30": "30 most liquid companies",
@@ -582,13 +565,10 @@ def main():
             class_="tabs__panel marketIndices__details",
             attrs={"data-name": f"{normalize}"},
         )
+        # Market Session State
         market_status = get_styled_text(
-            txt=get_labeled_value(
-                soup=soup,
-                tag_name="div",
-                label="State",
-                container_class="markets__item__stat",
-                label_class="markets__item__stat__label",
+            txt=get_sibling_text(
+                container=soup, class_name="markets__item__stat__label", label="State"
             )
         )
         if index_block is not None:
@@ -726,6 +706,7 @@ def main():
         current_symbol_price = Text(text=current_price).append(
             get_styled_text(txt=change_value + change_percent)
         )
+
         # SYMBOL Bidding information
         symbol_reg_block = soup.find(
             "div", class_="tabs__panel", attrs={"data-name": "REG"}
@@ -791,7 +772,9 @@ def main():
                 row_values=[retrieval_time, current_symbol_price],
             )
             if soup.title is not None:
-                symbol_overview_table.title = f"[bold]{soup.title.text}"
+                symbol_overview_table.title = (
+                    f"[bold]{soup.title.text} - REG (Regular market)"
+                )
             symbol_info_table = create_stock_table(
                 column_names=["Open", "High", "Low", "Volume"],
                 row_values=[
