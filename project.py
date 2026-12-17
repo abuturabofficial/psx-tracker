@@ -120,30 +120,6 @@ def save_html_file(filepath: str, symbol: str, response: requests.Response) -> N
         )
 
 
-def validate_html_file(symbol: str, soup: BeautifulSoup) -> None:
-    # Validate HTML data
-    normalize = symbol.strip().upper()
-    if soup.h2 is not None:
-        print()
-        print(
-            f"[cyan dim]:magnifying_glass_tilted_left: Validating [bold underline]{normalize}.html[/bold underline] file, for extractable stock information..."
-        )
-        heading_2 = soup.h2.text
-        if all(
-            (q in heading_2) for q in ["404", "Not", "Found"]
-        ):  # Only returns true if whole string '404 Not Found' matches
-            print()
-            print(
-                f"[red]:cross_mark: Found invalid data in [bold underline]{normalize}.html[/bold underline] file\n\n[yellow]Please check your SYMBOL spellings and make sure it's a valid PSX symbol, if you have fetched it with [bold underline]--force-fetch[/bold underline] flag"
-            )
-            sys.exit()
-        else:
-            print()
-            print(
-                f"[green]:white_check_mark: Validation Successful. The file [bold underline]{normalize}.html[/bold underline] contains valid HTML extraction data."
-            )
-
-
 def is_symbol_valid(symbol: str, source: str) -> None:
     # Exit the program, if symbol is not present in 'PSX_LISTINGS.CSV' file
     normalize = symbol.strip().upper()
@@ -429,7 +405,6 @@ def get_sibling_text(
 
 
 def main():
-    # TODO: Cleanup "Not Found" manual check for HTML files, which is not covered by raise_for_status() codes of requests
     """Parser CLI flags"""
     parser = command_parser()
     args = parser.parse_args()
@@ -672,7 +647,6 @@ def main():
     if args.force_show_info is not None:
         html = force_show_stock_info(args.force_show_info)
         soup = BeautifulSoup(html, "html.parser")
-        validate_html_file(symbol=args.force_show_info, soup=soup)
         args.show_info = args.force_show_info  # To print validated HTML info
 
     if args.show_info is not None:
@@ -683,10 +657,6 @@ def main():
             is_symbol_valid(symbol=args.show_info, source="data/psx_listings.csv")
         html = show_stock_info(args.show_info)
         soup = BeautifulSoup(html, "html.parser")
-        if (
-            args.force_show_info is None
-        ):  # Only performing HTML validation if '––force-show-info' flag is not given
-            validate_html_file(symbol=args.show_info, soup=soup)
 
         quote_date = get_element_text(
             container=soup, tag_name="div", class_name="quote__date"

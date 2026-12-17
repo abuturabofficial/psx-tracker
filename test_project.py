@@ -11,7 +11,6 @@ from project import (
     create_listings_table,
     command_parser,
     save_html_file,
-    validate_html_file,
     get_element_text,
 )
 
@@ -154,13 +153,6 @@ def test_save_html_file(
     assert (
         save_html_file(filepath=tmp_path, symbol="SAMPLE", response=sample_html) == None
     )
-
-
-def test_validate_html_file(sample_html):
-    with pytest.raises(
-        SystemExit
-    ):  # It will Exit with invalid data MSG, due to h2 heading (404 Not Found), which is return when invalid SYMBOL data is fetched
-        validate_html_file(symbol="SAMPLE", soup=sample_html)
 
 
 def test_get_element_text(sample_html):
