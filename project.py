@@ -713,6 +713,8 @@ def main():
             Grid formation: Using TOP INDICES tables
             """
 
+            console = Console()
+
             index_main_grid = Table.grid(expand=True)
             index_body_grid = Table.grid(expand=True)
             index_header_grid = Table.grid(expand=True)
@@ -742,7 +744,7 @@ def main():
                 f"[bold] PSX: [bold]{normalize}[/bold] Index Overview"
             )
             index_main_grid.caption = f"*[bold]{normalize}[/bold]: {index_desc.get(normalize, "Unknown")}. High, Low and Volume are for today's session."
-            print(index_main_grid)
+            console.print(index_main_grid)
 
             sys.exit()
 
@@ -887,6 +889,7 @@ def main():
             symbol_bidding_info_table_four.caption = f"Showing stock overview for [bold]{args.show_info.strip().upper()}[/bold]\n\n[bold]***[/bold] Last Day Closing Price\n[bold]**[/bold] Based on unconsolidated financials\n[bold]*[/bold] Returns not adjusted for payouts\n[bold]^[/bold] The historical stock prices have been adjusted to reflect stock splits to ensure comparability over time"
 
             console = Console()
+
             print()
             console.print(symbol_overview_table)
             print()
