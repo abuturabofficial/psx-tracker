@@ -1,4 +1,3 @@
-import enum
 from typing import Iterator
 import requests
 from bs4 import BeautifulSoup, Tag
@@ -8,6 +7,7 @@ from rich.table import Table
 from rich.text import Text
 from rich import print, style, box
 from rich.prompt import Prompt
+from rich.align import Align
 import argparse
 import difflib
 import csv
@@ -304,10 +304,12 @@ def get_styled_text(txt: str) -> Text:
         return Text(text=txt, style="green")
     elif "Pre-Open" in txt:
         return Text(text=txt, style="dim green")
+    elif "Ready" in txt:
+        return Text(text=txt, style="bright_yellow")
     elif "Break" in txt:
         return Text(text=txt, style="dim bright_yellow")
     elif "Closed" in txt:
-        return Text(text=txt, style="dim")
+        return Text(text=txt, style="red")
     else:
         txt = " ▲" + txt
         return Text(text=txt, style="green")
@@ -321,6 +323,40 @@ def create_stock_table(
         table.add_column(col, justify="center", style=style, ratio=1, no_wrap=True)
     table.add_row(*row_values)
     return table
+
+
+def create_board_grid(board_dict, title, date=None):
+    if title == "DEBT BOARD":
+        board_tables_grid = Table.grid(expand=False)
+    else:
+        board_tables_grid = Table.grid(expand=True)
+    board_tables_grid.add_column(justify="center")
+    board_tables_list = []
+    for d in board_dict:
+        board_tables = Table(
+            title=d["Title"].title(),
+            expand=True,
+            min_width=38,
+            show_lines=True,
+            show_header=False,
+        )
+        board_tables.add_column(width=8)
+        board_tables.add_column(justify="right", width=18)
+        board_tables.add_row("[bold]State", get_styled_text(txt=d["State"]))
+        board_tables.add_row("[bold]Trades", d["Trades"])
+        board_tables.add_row("[bold]Volume", d["Volume"])
+        board_tables.add_row("[bold]Value", d["Value"])
+        board_tables_list.append(board_tables)
+    if date is not None:
+        board_tables_grid.title = f"[bold underline]{title.upper()}[/bold underline]\n\n[bold]Date:[/bold] [cyan]{date}"
+    else:
+        board_tables_grid.title = f"[bold underline]{title.upper()}[/bold underline]"
+    board_tables_grid.add_row()
+    board_tables_grid.add_row(*board_tables_list[:5])
+    board_tables_grid.add_row(*board_tables_list[5:9])
+    board_tables_grid.add_row()
+
+    return board_tables_grid
 
 
 def validate_top_indices(name):
@@ -512,6 +548,19 @@ def main():
     if args.market_overview:
         html = show_stock_info(symbol="TOP-INDICES")
         soup = BeautifulSoup(html, "html.parser")
+        # Get Boards Date
+        header_tag = soup.find("div", class_="header")
+        if header_tag is None:
+            raise LookupError("The header_tag is missing for get boards date")
+        topbar_status_tag = header_tag.find("div", class_="topbar__status")
+        if topbar_status_tag is None:
+            raise LookupError("The topbar_status_tag is missing for get boards date")
+        boards_date_tag = topbar_status_tag.find("div", class_="topbar__status__label")
+        if boards_date_tag is None:
+            raise LookupError("The boards_date_tag is misising to get boards date")
+        boards_date_value = boards_date_tag.get_text(strip=True)
+
+        # Get Board Block
         boards_block = soup.find("div", class_="glide", id="marketsSlider")
         main_board, gem_board, debt_board = [], [], []
         if boards_block is None:
@@ -537,39 +586,23 @@ def main():
             else:
                 main_board.append(record)
 
-        # Tables MAIN, GEM, DEBT
-        boards_grid = Table.grid(expand=True)
-        boards_grid.add_column(justify="center")
-        main_board_grid = Table.grid(expand=True)
-        main_board_grid.add_column("left")
-        main_board_grid.add_column("right")
-        main_board_grid.add_column()
-        gem_board_grid = Table.grid(expand=True)
-        debt_board_grid = Table.grid(expand=True)
-        main_tables_list = []
-        for d in main_board:
-            # main_board_tables = create_stock_table(
-            #     column_names=["State", "Trades", "Volume", "Value"],
-            #     row_values=[d["State"], d["Trades"], d["Volume"], d["Value"]],
-            # )
-            # main_board_tables.title = f"{d["Title"]}"
-            main_board_tables = Table(
-                title=d["Title"], expand=True, show_lines=True, show_header=False
-            )
-            # TODO: Fix width between table rows, and make it modular
-            main_board_tables.add_column(justify="center", width=10)
-            main_board_tables.add_row("State", d["State"])
-            main_board_tables.add_row("Trades", d["Trades"])
-            main_board_tables.add_row("Volume", d["Volume"])
-            main_board_tables.add_row("Value", d["Value"])
-            main_tables_list.append(main_board_tables)
-        main_board_grid.title = f"[bold underline]MAIN BOARD"
-        print()
-        main_board_grid.add_row(*main_tables_list[:3])
-        main_board_grid.add_row(*main_tables_list[3:6])
-        main_board_grid.add_row(*main_tables_list[6:9])
+        """
+        Tables MAIN, GEM, DEBT BOARDS
+        """
+        console = Console()
 
-        print(main_board_grid)
+        main_tables_grid = create_board_grid(
+            board_dict=main_board, title="MAIN BOARD", date=boards_date_value
+        )
+        console.print(Align.center(main_tables_grid))
+
+        # GEM Board GRID
+        gem_tables_grid = create_board_grid(board_dict=gem_board, title="GEM BOARD")
+        console.print(Align.center(gem_tables_grid))
+
+        # DEBT BOARD GRID
+        debt_tables_grid = create_board_grid(board_dict=debt_board, title="DEBT BOARD")
+        console.print(Align.center(debt_tables_grid))
 
     """Extract and Show TOP MARKET INDICES summary using BeautifulSoup"""
     index_desc = {  # Each top index short description
