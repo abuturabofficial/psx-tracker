@@ -15,7 +15,7 @@
     - [Symbol Stock Market Info](#symbol-stock-market-info)
   - [Project Structure](#project-structure)
   - [Testing](#testing)
-  - [Limitations](#limitations)
+  - [Known Limitations](#known-limitations)
   - [Future Improvements](#future-improvements)
   - [Contributions](#contributions)
   - [Disclaimer](#disclaimer)
@@ -89,7 +89,7 @@ python project.py --fetch PTC
 python project.py --force-fetch <newly_listed_company_symobl>
 ```
 
-The `--force-fetch` flag helps extract symbol information if local PSX-Listings database is not updated yet with newly listed companies. You can skip the **symbol validation** step.
+The `--force-fetch` flag helps extract symbol information if local PSX-Listings information is not updated thus far with newly listed companies. You can skip the **symbol validation** step.
 
 To fetch market overview:
 
@@ -190,10 +190,10 @@ pytest test_project.py
 
 Currently only limited unit tests are included (see [Future Improvements](#future-improvements) section).
 
-## Limitations
+## Known Limitations
 
 > [!IMPORTANT]
-> The `psx-tracker` project is my first sizeable hand-written program in any language. It might contain jank code, lackluster structure and implementations which might be too obvious for the seasoned coders. Please go easy on me.
+> The `psx-tracker` project is my first sizable hand-written program in any language. It might contain jank code, lackluster structure and implementations which might be too obvious for the seasoned coders. Please go easy on me.
 
 The flags like `--show-info <symbol`, `--market-overview` and `--index-overview <index-name>` don't have the ability (yet) to fetch latest information own their own. Or check already fetched information for old timestamps and fetch the latest information automatically before printing those information on the screen.
 
@@ -201,8 +201,12 @@ Due to the current scope of the project, you will need to look at the `Retrieval
 
 Currently `--fetch TOP` only extract Boards Summary, and TOP Indices data. Due to how portal serve the network requests, it requires unique `X-Req-Id` for other information presented on the main page of PSX Data Portal. This id changes for the session after sometime.
 
+According to CS50P requirements, I needed only 3 custom functions. But naive of me, went ahead and created every implementation as a function. Later, I realized, classes would have been relatively better approach after fulfilling the final project requirements.
+
 > [!WARNING]
-> Some design choices might feel stupid or incoherent according to the rest of the code, a few of them are intentional (in my haste to submit the final project) and rest of them are due to my lack of knowledge or clear understanding.
+> Some design choices might feel stupid or incoherent according to the rest of the code. The few of them are intentional (in my haste to submit the final project) and rest of them are due to my lack of knowledge or clear understanding.
+
+**This project is mainly my attempt to learn Python. I don't care If practically it makes sense or not. As [PSX Data Portal](https://dps.psx.com.pk/) (The same website I extracted data for my program) provides more detailed market information, arguably in the more user friendly manner.**
 
 ## Future Improvements
 
@@ -238,9 +242,7 @@ I'm pretty enjoying this project. But it's getting complex for the final project
 
 ## Contributions
 
-All kinds of code/docs contriubtions are more than welcomed. Feel free to fork and modify according to your need or preference.
-
-This project is mainly my attempt to learn Python. I don't care If practically it makes sense or not. As [PSX Data Portal](https://dps.psx.com.pk/) (The same website I extracted data for my program) provides more detailed market information, arguably in the more user friendly manner.
+All kinds of code/docs contributions are more than welcomed. Feel free to fork and modify according to your need or preference.
 
 ## Disclaimer
 
