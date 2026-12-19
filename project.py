@@ -169,7 +169,8 @@ def find_symbols(q, source):
         symbols = row["symbol"].lower()
         match_database = [symbols] + name_list + sector_list
         if all(
-            difflib.get_close_matches(q, match_database, n=1, cutoff=0.8) for q in query
+            difflib.get_close_matches(q, match_database, n=1, cutoff=0.75)
+            for q in query
         ):
             matched.append(row)
     if not matched:
