@@ -13,6 +13,8 @@
     - [Show PSX Listed Companies](#show-psx-listed-companies)
     - [Market Overview](#market-overview)
     - [Symbol Stock Market Info](#symbol-stock-market-info)
+  - [Project Structure](#project-structure)
+  - [Testing](#testing)
   - [Limitations](#limitations)
   - [Future Improvements](#future-improvements)
   - [Disclaimer](#disclaimer)
@@ -20,6 +22,8 @@
 <!--toc:end-->
 
 Pakistan Stock Exchange (PSX) Tracker is a command-line (CLI) based tool, to programmatically fetch stock prices and their bidding information for symbols (e.g., MEBL, HBL etc.), top indices summaries (e.g., KSE100, KMI30, ACI etc.). It also shows overview summary for MAIN, GEM, and DEBT boards.
+
+![](assets/psx-tracker-symbol-info-demo.webp) ![](assets/psx-tracker-index-overview-demo.webp)
 
 > [!TIP]
 > Due to limited scope of the project, you will need to manually fetch (`python project.py --fetch <symbol> | <top>`) information and verify if the data is out-of-date (by looking at `Retrieval Time` header).
@@ -32,7 +36,7 @@ Pakistan Stock Exchange (PSX) Tracker is a command-line (CLI) based tool, to pro
 - Ability to print all or specified number of PSX's listed companies with their symbol, full name and sector info.
 - Market overview for top indices and MAIN, GEM, and DEBT boards.
 - Feature flag to nicely show symbol market overview and bidding information.
-- Symbol validation to flag wrongly typed symbols with close match suggestions.
+- The validation checks for wrongly typed inputs with close match suggestions.
 - Force flags to bypass symbol validation for newly listed companies that are not in the local database.
 
 ## Video Demo
@@ -151,13 +155,50 @@ The `--force-show-info/-fi` will print the information without local symbol name
 > [!TIP]
 > You can use either longer flag or its respective short version. The both `--fetch` or `-f` flags serve the same purpose.
 
+## Project Structure
+
+- The `assets/` folder contains demo screenshots and videos.
+- The `data/` folder holds all the extraction data for symbols and market overview information as `*.HTML` files. It also contains PSX Listings file for validation and searching.
+  - The HTML files are not commited upstream. (`.gitignore` rule)
+- The file `project.py` contains all the logic for the program to extract and present data on the screen.
+- The project's `LICENSE` file contains licensing and use information according to **AGPL 3.0**.
+- The `requirements.txt` contains all the required pip modules names
+- The `test_project.py` contains unit tests.
+
+```text
+psx-tracker
+├── assets
+│   ├── psx-tracker-index-overview-demo.webp
+│   └── psx-tracker-symbol-info-demo.webp
+├── data
+│   ├── psx_listings.csv
+├── LICENSE
+├── project.py
+├── README.md
+├── requirements.txt
+└── test_project.py
+```
+
+## Testing
+
+The test can be run with:
+
+```bash
+pytest test_project.py
+```
+
+Currently only limited unit tests are included (see [Future Improvements](#future-improvements) section).
+
 ## Limitations
+
+> [!IMPORTANT]
+> The `psx-tracker` project is my first sizeable hand-written program in any language. It might contain jank code, lackluster structure and implementations which might be too obvious for the seasoned coders. Please go easy on me.
 
 The flags like `--show-info <symbol`, `--market-overview` and `--index-overview <index-name>` don't have the ability (yet) to fetch latest information own their own. Or check already fetched information for old timestamps and fetch the latest information automatically before printing those information on the screen.
 
-Due to the scope of the project, you will need to look at the `Retrieval Time` timestamp. Then decide whether you want to fetch the latest market information manually with the flag `--fetch <symbol> | <top>` to extract fresh data about PSX's symbols or latest Market Summary respectively.
+Due to the current scope of the project, you will need to look at the `Retrieval Time` timestamp. Then decide whether you want to fetch the latest market information manually with the flag `--fetch <symbol> | <top>` to extract fresh data about PSX's symbols or latest Market Summary respectively.
 
-Currently `--fetch TOP` only extract Boards Summary, and TOP Indices data. Due to how portal serve the network requests. They require unique `X-Req-Id` for other information presented on the main page of PSX Data Portal. This id changes for the session after sometime.
+Currently `--fetch TOP` only extract Boards Summary, and TOP Indices data. Due to how portal serve the network requests, it requires unique `X-Req-Id` for other information presented on the main page of PSX Data Portal. This id changes for the session after sometime.
 
 ## Future Improvements
 
