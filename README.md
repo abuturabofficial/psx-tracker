@@ -200,6 +200,9 @@ Due to the current scope of the project, you will need to look at the `Retrieval
 
 Currently `--fetch TOP` only extract Boards Summary, and TOP Indices data. Due to how portal serve the network requests, it requires unique `X-Req-Id` for other information presented on the main page of PSX Data Portal. This id changes for the session after sometime.
 
+> [!WARNING]
+> Some design choices might feel stupid or incoherent according to the rest of the code, a few of them are intentional (in my haste to submit the final project) and rest of them are due to my lack of knowledge or clear understanding.
+
 ## Future Improvements
 
 I'm pretty enjoying this project. But it's getting complex for the final project to be submitted for CS50P. That's why I decided to stop for now, and the following improvements will be added in the future if I find the time and motivation:
