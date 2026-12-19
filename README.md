@@ -17,6 +17,7 @@
   - [Testing](#testing)
   - [Limitations](#limitations)
   - [Future Improvements](#future-improvements)
+  - [Contributions](#contributions)
   - [Disclaimer](#disclaimer)
 
 <!--toc:end-->
@@ -234,6 +235,12 @@ I'm pretty enjoying this project. But it's getting complex for the final project
 > Market Performers and Fixed Income Market Performers values (tested for Market Performers) can only be fetched using `requests` module if `X-Req-Id = <id>` header is given. I don't know how it's set, but it does change after sometime. Without it, you get either `404 or 403` HTTP errors.
 >
 > One approach could be to ask the user to get their own id (From browser `Devtools > Network Tab > Fetch/XHR > Performers` and copy your `X-Req-Id` from `Headers > Request headers`)
+
+## Contributions
+
+All kinds of code/docs contriubtions are more than welcomed. Feel free to fork and modify according to your need or preference.
+
+This project is mainly my attempt to learn Python. I don't care If practically it makes sense or not. As [PSX Data Portal](https://dps.psx.com.pk/) (The same website I extracted data for my program) provides more detailed market information, arguably in the more user friendly manner.
 
 ## Disclaimer
 
