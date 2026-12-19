@@ -227,14 +227,14 @@ def command_parser():
     parser.add_argument(
         "-i",
         "--show-info",
-        metavar="<symobl>",
+        metavar="<symbol>",
         help="<symbol> print stock info for given SYMBOL",
     )
     parser.add_argument(
         "-fi",
         "--force-show-info",
-        metavar="<symobl>",
-        help="print stock info for SYMBOL, this flag doesn't validate any symbol input and compliments --force-fetch flag, by allowing printing the stock information if the program doesn't have the updated PSX listings",
+        metavar="<symbol>",
+        help="print stock info for SYMBOL, this flag doesn't validate any symbol input and complements --force-fetch flag, by allowing printing the stock information if the program doesn't have the updated PSX listings",
     )
     return parser
 
@@ -399,7 +399,7 @@ def validate_top_indices(name):
             matches = "__"
         print()
         print(
-            f"[red]:cross_mark: Validation Faild! Unknown index [bold underline]{name}[/bold underline]. Please type a correct PSX index name![/red]\n\n[bright_green]:information:  Did you mean [bold underline]{matches}[/bold underline]?[/bright_green]"
+            f"[red]:cross_mark: Validation Failed! Unknown index [bold underline]{name}[/bold underline]. Please type a correct PSX index name![/red]\n\n[bright_green]:information:  Did you mean [bold underline]{matches}[/bold underline]?[/bright_green]"
         )
         sys.exit()
 
