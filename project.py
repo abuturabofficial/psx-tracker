@@ -186,7 +186,7 @@ def command_parser():
     # Flags to print PSX listings from CSV
     parser = argparse.ArgumentParser(
         prog="PSX Tracker",
-        description="PSX Tracker is a CLI program to fetch and show latest ticker information about stock listings, summary of top market indices of Pakistan Stock Exchange",
+        description="PSX Tracker is a CLI program to fetch and show latest ticker information about market symbols(tickers), market overview of top PSX's indices, and summary for MAIN, GEM and DEBT Boards.",
     )
     parser.add_argument(
         "-f",
@@ -348,7 +348,7 @@ def create_board_grid(board_dict, title, date=None):
         board_tables.add_row("[bold]Value", d["Value"])
         board_tables_list.append(board_tables)
     if date is not None:
-        board_tables_grid.title = f"[bold underline]{title.upper()}[/bold underline]\n\n[bold]Date:[/bold] [cyan]{date}"
+        board_tables_grid.title = f"[bold underline]{title.upper()}[/bold underline]\n\n[bold]Retrieval Time:[/bold] [cyan]{date}"
     else:
         board_tables_grid.title = f"[bold underline]{title.upper()}[/bold underline]"
     board_tables_grid.add_row()
