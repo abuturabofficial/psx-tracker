@@ -44,7 +44,10 @@ Pakistan Stock Exchange (PSX) Tracker is a command-line (CLI) based tool, to pro
 
 Check out the psx-tracker video demo:
 
-[![PSX-TRACKER DEMO](assets/psx_tracker_demo_thumbnail.webp)](assets/psx_tracker_demo_gh.mp4)
+<div align="center">
+  <video src="https://github.com/user-attachments/assets/5e29963a-029c-406b-8b30-4c82a4c376d9" width="80%" controls></video>
+</div>
+
 
 ## Installation
 
