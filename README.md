@@ -24,7 +24,9 @@
 
 Pakistan Stock Exchange (PSX) Tracker is a command-line (CLI) based tool, to programmatically fetch stock prices and their bidding information for symbols (e.g., MEBL, HBL etc.), top indices summaries (e.g., KSE100, KMI30, ACI etc.). It also shows overview summary for MAIN, GEM, and DEBT boards.
 
-![](assets/psx-tracker-symbol-info-demo.webp) ![](assets/psx-tracker-index-overview-demo.webp)
+![Thumbnail](assets/psx_tracker_demo_thumbnail.webp)
+
+<!-- ![](assets/psx-tracker-symbol-info-demo.webp) ![](assets/psx-tracker-index-overview-demo.webp) -->
 
 > [!TIP]
 > Due to limited scope of the project, you will need to manually fetch (`python project.py --fetch <symbol> | <top>`) information and verify if the data is out-of-date (by looking at `Retrieval Time` header).
@@ -47,7 +49,6 @@ Check out the psx-tracker video demo:
 <div align="center">
   <video src="https://github.com/user-attachments/assets/5e29963a-029c-406b-8b30-4c82a4c376d9" width="80%" controls></video>
 </div>
-
 
 ## Installation
 
